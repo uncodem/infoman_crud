@@ -22,7 +22,12 @@ $sql = <<<SQL
     ORDER BY t.TK_CREATE_DATE DESC
 SQL;
 
-$tickets = $pdo->query($sql)->fetchAll();
+try {
+    $tickets = $pdo->query($sql)->fetchAll();
+} catch (PDOException $e) {
+    echo "" . $e->getMessage();
+}
+
 ?>
 
 <!DOCTYPE HTML>
@@ -32,5 +37,43 @@ $tickets = $pdo->query($sql)->fetchAll();
     </head>
     <body>
         <h1>Tickets</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Tag</th>
+                    <th>Author</th>
+                    <th>Description</th>
+                    <th>Status</th>
+                    <th>Created</th>
+                    <th>Replies</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach ($tickets as $ticket): ?>
+                <tr>
+                    <td>
+                        <a href="ticket.php?id=<?= (int)$ticket['TK_ID']?>">
+                            <?= (int)$ticket['TK_ID']?>
+                        </a>
+                    </td>
+                    <td> <span><?= e(trim($ticket['TAG_NAME'])) ?></span> </td>
+                    <td><?= e($ticket['ACC_NAME']) ?> <small>(<?= e($ticket['ACC_TAG']) ?>)</small></td>
+                    <td class="desc">
+                        <a href="ticket.php?id=<?= (int)$ticket['TK_ID'] ?>"><?= e($ticket['TK_DESC']) ?></a>
+                    </td>
+                    <td> 
+                        <?php if ($ticket['TK_STATUS']): ?>
+                            <span class="resolved">Resolved</span>
+                        <?php else: ?>
+                            <span class="open">Open</span>
+                        <?php endif; ?>
+                    </td>
+                    <td><?= e($ticket['TK_CREATE_DATE'])?></td>
+                    <td><?= (int)$ticket['MSG_COUNT']?></td>
+                </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
     </body>
 </html>
