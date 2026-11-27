@@ -24,6 +24,7 @@ $sql = <<<SQL
     ORDER BY t.TK_CREATE_DATE DESC
 SQL;
 
+$tickets = [];
 try {
     $tickets = $pdo->query($sql)->fetchAll();
 } catch (PDOException $e) {
@@ -36,6 +37,7 @@ try {
 <html>
     <head>
         <title>Ticket System</title>
+        <link href="./style.css" rel="stylesheet"/>
     </head>
     <body>
         <h1>Tickets</h1>
@@ -59,10 +61,12 @@ try {
                             <?= (int)$ticket['TK_ID']?>
                         </a>
                     </td>
-                    <td> <span><?= e(trim($ticket['TAG_NAME'])) ?></span> </td>
+                    <td> <span class="tag"><?= e(trim($ticket['TAG_NAME'])) ?></span> </td>
                     <td><?= e($ticket['ACC_NAME']) ?> <small>(<?= e($ticket['ACC_TAG']) ?>)</small></td>
                     <td class="desc">
-                        <a href="ticket.php?id=<?= (int)$ticket['TK_ID'] ?>"><?= e($ticket['TK_DESC']) ?></a>
+                        <a href="ticket.php?id=<?= (int)$ticket['TK_ID'] ?>">
+                            <?= e(mb_strimwidth($ticket['TK_DESC'], 0, 120, '...')) ?>
+                        </a>
                     </td>
                     <td><?= (int)$ticket['MSG_COUNT']?></td>
                     <td> 
