@@ -18,7 +18,6 @@ $stmt = $pdo->prepare(<<<SQL
         t.TK_DESC,
         t.TK_CREATE_DATE,
         t.TK_RESOLVE_DATE,
-        t.TK_STATUS,
         tg.TAG_NAME,
         tg.TAG_DESC,
         a.ACC_NAME,

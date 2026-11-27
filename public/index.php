@@ -6,7 +6,7 @@ require_once __DIR__ . "/../include/validator.php";
 $pdo = get_db_connection(true);
 
 $showResolved = isset($_GET['show_resolved']) && $_GET['show_resolved'] === '1';
-$whereClause = $showResolved ? '' : 'WHERE t.TK_STATUS = 0' ;
+$whereClause = $showResolved ? '' : 'WHERE t.TK_RESOLVE_DATE IS NULL' ;
 
 $sql = <<<SQL
     SELECT
@@ -14,7 +14,6 @@ $sql = <<<SQL
         t.TK_DESC,
         t.TK_CREATE_DATE,
         t.TK_RESOLVE_DATE,
-        t.TK_STATUS,
         tg.TAG_NAME,
         a.ACC_NAME,
         a.ACC_TAG,
@@ -81,7 +80,7 @@ try {
                     </td>
                     <td><?= (int)$ticket['MSG_COUNT']?></td>
                     <td> 
-                        <?php if ($ticket['TK_STATUS']): ?>
+                        <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
                             <span class="resolved">Resolved</span>
                         <?php else: ?>
                             <span class="open">Open</span>
