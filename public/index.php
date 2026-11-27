@@ -14,10 +14,12 @@ $sql = <<<SQL
         t.TK_STATUS,
         tg.TAG_NAME,
         a.ACC_NAME,
-        a.ACC_TAG
+        a.ACC_TAG,
+        COUNT(c.CHAT_MSG_ID) AS MSG_COUNT
     FROM TICKET t
     JOIN TAGS tg ON t.TAG_ID = tg.TAG_ID
     JOIN ACCOUNTS a ON t.ACC_ID = a.ACC_ID
+    LEFT JOIN CHAT_MESSAGE c ON t.TK_ID = c.TK_ID
     GROUP BY t.TK_ID
     ORDER BY t.TK_CREATE_DATE DESC
 SQL;
@@ -44,9 +46,9 @@ try {
                     <th>Tag</th>
                     <th>Author</th>
                     <th>Description</th>
+                    <th>Replies</th>
                     <th>Status</th>
                     <th>Created</th>
-                    <th>Replies</th>
                 </tr>
             </thead>
             <tbody>
@@ -62,6 +64,7 @@ try {
                     <td class="desc">
                         <a href="ticket.php?id=<?= (int)$ticket['TK_ID'] ?>"><?= e($ticket['TK_DESC']) ?></a>
                     </td>
+                    <td><?= (int)$ticket['MSG_COUNT']?></td>
                     <td> 
                         <?php if ($ticket['TK_STATUS']): ?>
                             <span class="resolved">Resolved</span>
@@ -70,7 +73,6 @@ try {
                         <?php endif; ?>
                     </td>
                     <td><?= e($ticket['TK_CREATE_DATE'])?></td>
-                    <td><?= (int)$ticket['MSG_COUNT']?></td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
