@@ -12,6 +12,30 @@ if (!$ticket_id) {
     exit("Invalid ticket id.");
 }
 
+$errors = [];
+
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+
+    try {
+        if ($action === 'resolve') {
+            $update = $pdo->prepare("UPDATE TICKET SET TK_RESOLVE_DATE = NOW() WHERE TK_ID = ?");
+            $update->execute([$ticket_id]);
+            header("Location: ticket.php?id=" . $ticket_id);
+            exit;
+        }
+
+        if ($action === 'reopen') {
+            $update = $pdo->prepare("UPDATE TICKET SET TK_RESOLVE_DATE = NULL WHERE TK_ID = ?");
+            $update->execute([$ticket_id]);
+            header("Location: ticket.php?id=" . $ticket_id);
+        }
+    } catch (PDOException $e) {
+        $errors[] = format_pdo_error($e);
+    }
+
+}
+
 $stmt = $pdo->prepare(<<<SQL
     SELECT
         t.TK_ID,
@@ -61,18 +85,43 @@ $messages = $msgStmt->fetchAll();
         <link href="style.css" rel="stylesheet"/>
     </head>
     <body>
-        <a href="index.php">Back to all tickets</a>
-        <h1>Ticket <?= $ticket_id ?></h1>
+        <a href="index.php">&larr; Back to all tickets</a>
+
+        <?php foreach ($errors as $err): ?>
+            <div class="alert alert-error"><?= e($err) ?></div>
+        <?php endforeach; ?>
+
+        <div class="ticket-header">
+            <div class="ticket-title">
+                <h1>Ticket #<?= (int)$ticket_id ?></h1>
+                <div style="display: flex; justify-content: space-evenly; width: 100%;">
+                    <span class="tag"><?= e(trim($ticket['TAG_NAME'])) ?></span>
+                    <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
+                        <span class="resolved">Resolved</span>
+                    <?php else: ?>
+                        <span class="open">Open</span>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <form method="POST" class="actions">
+                <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
+                    <button type="submit" name="action" value="reopen" class="btn-secondary">Reopen Ticket</button>
+                <?php else: ?>
+                    <button type="submit" name="action" value="resolve" class="btn-success">Resolve Ticket</button>
+                <?php endif; ?>
+            </form>
+        </div>
 
         <div class="card">
-            <div>
-                Opened by <strong><?= e($ticket['ACC_NAME']) ?> </strong> (<?= $ticket['ACC_TAG']?>)
+            <div class="meta">
+                Opened by <strong><?= e($ticket['ACC_NAME']) ?></strong> (<?= e($ticket['ACC_TAG']) ?>)
                 on <?= e($ticket['TK_CREATE_DATE']) ?>
-                <?php if ($ticket['TK_RESOLVE_DATE']): ?>
+                <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
                     &middot; Resolved on <?= e($ticket['TK_RESOLVE_DATE']) ?>
                 <?php endif; ?>
             </div>
-            <p><?= nl2br(e($ticket['TK_DESC'])) ?></p>
+            <p class="ticket-desc"><?= nl2br(e($ticket['TK_DESC'])) ?></p>
         </div>
 
         <h2>Replies (<?= count($messages) ?>)</h2>

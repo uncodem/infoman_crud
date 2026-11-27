@@ -254,3 +254,93 @@ button:hover, .btn:hover {
     border-color: var(--success);
     color: #116329;
 }
+
+/* Extra button variant for Resolve action */
+.btn-success {
+    background: var(--success);
+    border-color: var(--success);
+}
+
+.btn-success:hover {
+    background: #14632b;
+    border-color: #14632b;
+}
+
+/* Ticket Detail Header & Description */
+.ticket-header {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.75rem;
+    margin: 0.75rem 0 1rem;
+}
+
+.ticket-title {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
+.ticket-title h1 {
+    margin: 0;
+}
+
+.meta {
+    font-size: 0.85rem;
+    color: var(--muted);
+    margin-bottom: 0.5rem;
+}
+
+.ticket-desc,
+.msg-body {
+    margin: 0.5rem 0 0;
+    overflow-wrap: anywhere;
+    word-break: break-word;
+}
+
+/* Chat Message Thread */
+.msg {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--border);
+    border-radius: 6px;
+    padding: 0.85rem 1rem;
+    margin-bottom: 0.75rem;
+}
+
+.msg.is-admin {
+    border-left-color: var(--accent);
+    background: #f3f6f9;
+}
+
+.msg-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.35rem;
+}
+
+/* Future Reply Form */
+.reply-form {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+}
+
+.reply-form textarea {
+    width: 100%;
+    min-height: 96px;
+    resize: vertical;
+}
+
+.reply-form-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: flex-end;
+    gap: 0.75rem;
+}
