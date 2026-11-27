@@ -5,6 +5,9 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
+$showResolved = isset($_GET['show_resolved']) && $_GET['show_resolved'] === '1';
+$whereClause = $showResolved ? '' : 'WHERE t.TK_STATUS = 0' ;
+
 $sql = <<<SQL
     SELECT
         t.TK_ID,
@@ -20,6 +23,7 @@ $sql = <<<SQL
     JOIN TAGS tg ON t.TAG_ID = tg.TAG_ID
     JOIN ACCOUNTS a ON t.ACC_ID = a.ACC_ID
     LEFT JOIN CHAT_MESSAGE c ON t.TK_ID = c.TK_ID
+    {$whereClause}
     GROUP BY t.TK_ID
     ORDER BY t.TK_CREATE_DATE DESC
 SQL;
@@ -41,6 +45,13 @@ try {
     </head>
     <body>
         <h1>Tickets</h1>
+        <div class="actions" style="margin-bottom: 1rem;">
+            <?php if ($showResolved): ?>
+                <a class="btn btn-secondary" href="index.php">Hide Resolved</a>
+            <?php else: ?>
+                <a class="btn btn-secondary" href="index.php?show_resolved=1">Show Resolved</a>
+            <?php endif; ?>
+        </div>
         <table>
             <thead>
                 <tr>
