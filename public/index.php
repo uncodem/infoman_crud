@@ -83,7 +83,7 @@ try {
                         <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
                             <span class="resolved">Resolved</span>
                         <?php else: ?>
-                            <span class="open">Open</span>
+                            <span class="unresolved">Unresolved</span>
                         <?php endif; ?>
                     </td>
                     <td><?= e($ticket['TK_CREATE_DATE'])?></td>

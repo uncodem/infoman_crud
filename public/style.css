@@ -119,7 +119,7 @@ td small {
 }
 
 /* Status & Tag Badges */
-.open,
+.unresolved,
 .resolved,
 .tag {
     display: inline-block;
@@ -132,7 +132,7 @@ td small {
     border: 1px solid transparent;
 }
 
-.open {
+.unresolved {
     color: var(--danger);
     border-color: var(--danger);
     background: #fff;

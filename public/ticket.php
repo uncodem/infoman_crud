@@ -94,12 +94,12 @@ $messages = $msgStmt->fetchAll();
         <div class="ticket-header">
             <div class="ticket-title">
                 <h1>Ticket #<?= (int)$ticket_id ?></h1>
-                <div style="display: flex; justify-content: space-evenly; width: 100%;">
+                <div style="display: flex; justify-content: space-between; width: 100%;">
                     <span class="tag"><?= e(trim($ticket['TAG_NAME'])) ?></span>
                     <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
                         <span class="resolved">Resolved</span>
                     <?php else: ?>
-                        <span class="open">Open</span>
+                        <span class="unresolved">Unresolved</span>
                     <?php endif; ?>
                 </div>
             </div>
