@@ -195,7 +195,7 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
                         <form method="POST" onsubmit="return confirm('Are you sure you want to delete this item?');">
                             <input type="hidden" name="action" value="delete_ticket"/>
                             <input type="hidden" name="tk_id" value="<?= (int)$ticket['TK_ID']?>"/>
-                            <button type="submit">Delete</button>
+                            <button type="submit" class="btn-danger">Delete</button>
                         </form>
                     </td>
                 </tr>
