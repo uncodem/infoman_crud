@@ -164,7 +164,7 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
         <?php endif; ?>
 
         <div id="reply-box">
-            <form method="POST" class="card reply-form">
+            <form method="POST" class="card reply-form" novalidate>
                 <input type="hidden" name="action" value="reply"/>
                 <label>
                     Reply as:
