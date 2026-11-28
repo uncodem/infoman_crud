@@ -36,23 +36,37 @@ try {
 
 $errors = [];
 
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && ($_POST['action'] ?? '') === 'create_ticket') {
-    $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
-    $tagId = validate_int('TAG_ID', $_POST['tag_id'] ?? '', $errors, 1);
-    $desc = validate_required('TK_DESC', $_POST['tk_desc'] ?? '', $errors);
-    if ($desc !== null) {
-        validate_length('TK_DESC', $desc, 4000, $errors);
-    }
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
 
-    if (empty($errors)) {
-        try {
-            $stmt = $pdo->prepare("INSERT INTO TICKET (TK_DESC, TAG_ID, ACC_ID) VALUES (?, ?, ?)");
-            $stmt->execute([$desc, $tagId, $accId]);
-            header("Location: index.php");
-            exit;
-        } catch (PDOException $e) {
-            $errors[] = format_pdo_error($e);
+    try {
+        if ($action === 'create_ticket') {
+            $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
+            $tagId = validate_int('TAG_ID', $_POST['tag_id'] ?? '', $errors, 1);
+            $desc = validate_required('TK_DESC', $_POST['tk_desc'] ?? '', $errors);
+            if ($desc !== null) {
+                validate_length('TK_DESC', $desc, 4000, $errors);
+            }
+
+            if (empty($errors)) {
+                $stmt = $pdo->prepare("INSERT INTO TICKET (TK_DESC, TAG_ID, ACC_ID) VALUES (?, ?, ?)");
+                $stmt->execute([$desc, $tagId, $accId]);
+                header("Location: index.php");
+                exit;
+            }
         }
+
+        if ($action === 'delete_ticket') {
+            $tkId = validate_int('TK_ID', $_POST['tk_id'], $errors);
+            if ($tkId !== null && empty($errors))  {
+                $stmt = $pdo->prepare('DELETE FROM TICKET WHERE TK_ID = ?');
+                $stmt->execute([$tkId]);
+                header("Location: index.php");
+                exit;
+            }
+        }
+    } catch (PDOException $e) {
+        $errors[] = format_pdo_error($e);
     }
 }
 
@@ -142,6 +156,7 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
                     <th>Replies</th>
                     <th>Status</th>
                     <th>Created</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -168,6 +183,13 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
                         <?php endif; ?>
                     </td>
                     <td><?= e($ticket['TK_CREATE_DATE'])?></td>
+                    <td>
+                        <form method="POST" onsubmit="return confirm('Are you sure you want to delete this item?');">
+                            <input type="hidden" name="action" value="delete_ticket"/>
+                            <input type="hidden" name="tk_id" value="<?= (int)$ticket['TK_ID']?>"/>
+                            <button type="submit">Delete</button>
+                        </form>
+                    </td>
                 </tr>
                 <?php endforeach; ?>
             </tbody>
