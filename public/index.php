@@ -59,14 +59,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         }
 
         if ($action === 'delete_ticket') {
-            $tkId = validate_int('TK_ID', $_POST['tk_id'], $errors);
+            $tkId = validate_int('TK_ID', $_POST['tk_id'] ?? '', $errors);
             if ($tkId !== null && empty($errors))  {
-                $stmt = $pdo->prepare('DELETE FROM TICKET WHERE TK_ID = ?');
-                $stmt->execute([$tkId]);
+                if (!record_exists($pdo, 'TICKET', 'TK_ID', $tkId)) {
+                    $errors[] = "Cannot delete: Ticket #{$tkId} does not exist.";
+                } else {
+                    $stmt = $pdo->prepare('DELETE FROM TICKET WHERE TK_ID = ?');
+                    $stmt->execute([$tkId]);
 
-                $resolveVar = $showResolved ? "?show_resolved=1" : '';
-                header("Location: index.php" . $resolveVar);
-                exit;
+                    $resolveVar = $showResolved ? "?show_resolved=1" : '';
+                    header("Location: index.php" . $resolveVar);
+                    exit;
+                }
             }
         }
     } catch (PDOException $e) {
