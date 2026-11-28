@@ -29,13 +29,18 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $update = $pdo->prepare("UPDATE TICKET SET TK_RESOLVE_DATE = NULL WHERE TK_ID = ?");
             $update->execute([$ticket_id]);
             header("Location: ticket.php?id=" . $ticket_id);
+            exit;
         }
 
         if ($action === 'reply') {
-            $accId = $_POST['acc_id'] ?? '';
-            $msg = trim($_POST['chat_msg'] ?? '');
+            $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
+            $msg = validate_required('CHAT_MSG', $_POST['chat_msg'] ?? '', $errors);
             
-            if ($accId !== '' && $msg !== '') {
+            if ($msg !== null) {
+                validate_length('CHAT_MSG', $msg, 4000, $errors);
+            }
+
+            if (empty($errors)) {
                 $update = $pdo->prepare("INSERT INTO CHAT_MESSAGE (CHAT_MSG, ACC_ID, TK_ID) VALUES (?, ?, ?)");
                 $update->execute([$msg, $accId, $ticket_id]);
                 header("Location: ticket.php?id=" . $ticket_id);
@@ -96,7 +101,7 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
 <!DOCTYPE HTML>
 <html>
     <head>
-        <title>Ticket <?= $ticket_id ?></title>
+        <title>Ticket <?= (int)$ticket_id ?></title>
         <link href="style.css" rel="stylesheet"/>
     </head>
     <body>
@@ -151,7 +156,7 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
                         <small><?= e($m['ACC_TAG'])?></small>
                         &middot; <?= e($m['CHAT_TIMESTAMP']) ?>
                     </div>
-                    <div>
+                    <div class="msg-body">
                         <?= nl2br(e($m['CHAT_MSG'])) ?>
                     </div>
                 </div>
@@ -159,7 +164,7 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
         <?php endif; ?>
 
         <div id="reply-box">
-            <form method="POST">
+            <form method="POST" class="card reply-form">
                 <input type="hidden" name="action" value="reply"/>
                 <label>
                     Reply as:
