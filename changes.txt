@@ -1,3 +1,6 @@
 
 2026-11-27
     - Changed schema to remove TK_STATUS field. Resolved status could simply be gotten from the TK_RESOLVE_DATE field.
+
+Planned:
+    - Change TAG_ID type from INT to some other int
