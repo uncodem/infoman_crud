@@ -30,6 +30,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $update->execute([$ticket_id]);
             header("Location: ticket.php?id=" . $ticket_id);
         }
+
+        if ($action === 'reply') {
+            $accId = $_POST['acc_id'] ?? '';
+            $msg = trim($_POST['chat_msg'] ?? '');
+            
+            if ($accId !== '' && $msg !== '') {
+                $update = $pdo->prepare("INSERT INTO CHAT_MESSAGE (CHAT_MSG, ACC_ID, TK_ID) VALUES (?, ?, ?)");
+                $update->execute([$msg, $accId, $ticket_id]);
+                header("Location: ticket.php?id=" . $ticket_id);
+                exit;
+            }
+        }
+
     } catch (PDOException $e) {
         $errors[] = format_pdo_error($e);
     }
@@ -147,6 +160,7 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
 
         <div id="reply-box">
             <form method="POST">
+                <input type="hidden" name="action" value="reply"/>
                 <label>
                     Reply as:
                     <select name="acc_id" required>
@@ -157,6 +171,8 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
                         <?php endforeach; ?>
                     </select>
                 </label>
+                <textarea name="chat_msg" rows="3" placeholder="Write a reply..." required></textarea>
+                <button type="submit">Send Message</button>
             </form>
         </div>
 
