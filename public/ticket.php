@@ -143,5 +143,15 @@ $messages = $msgStmt->fetchAll();
             <?php endforeach; ?>
         <?php endif; ?>
 
+        <div id="reply-box">
+            <form method="POST">
+                <label>
+                    Reply as:
+                    <select name="acc_id" required>
+                    </select>
+                </label>
+            </form>
+        </div>
+
     </body>
 </html>
