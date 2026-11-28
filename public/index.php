@@ -29,6 +29,7 @@ SQL;
 
 $tickets = [];
 try {
+    // pdo calls query() using $sql statement and fetchAll() converts it into an array
     $tickets = $pdo->query($sql)->fetchAll();
 } catch (PDOException $e) {
     echo "" . $e->getMessage();
