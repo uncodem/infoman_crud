@@ -76,6 +76,8 @@ SQL);
 $msgStmt->execute([$ticket_id]);
 $messages = $msgStmt->fetchAll();
 
+$accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY ACC_TAG, ACC_NAME")->fetchAll();
+
 ?>
 
 <!DOCTYPE HTML>
@@ -148,6 +150,11 @@ $messages = $msgStmt->fetchAll();
                 <label>
                     Reply as:
                     <select name="acc_id" required>
+                        <?php foreach($accounts as $acc): ?>
+                            <option value="<?= e($acc['ACC_ID'])?>">
+                                <?= e($acc["ACC_NAME"]) ?> (<?= e($acc["ACC_TAG"]) ?>)
+                            </option>
+                        <?php endforeach; ?>
                     </select>
                 </label>
             </form>
