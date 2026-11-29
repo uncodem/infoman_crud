@@ -161,7 +161,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button type="submit">Create Account</button>
             </form>
         </details>
-
+        
+        <?php // Input elements are inside the table once the user clicks Edit ?>
         <?php if ($editAccount): ?>
             <form id="edit-account" method="POST" novalidate>
                 <input type="hidden" name="action" value="edit_account"/>
