@@ -148,6 +148,7 @@ function format_pdo_error(PDOException $e): string {
     };
 }
 
+// Efficiently finds the record specified in the parameters with the help of SELECT 1
 function record_exists(PDO $pdo, string $table, string $pkCol, mixed $id): bool {
     $stmt = $pdo->prepare("SELECT 1 FROM {$table} WHERE {$pkCol} = :id LIMIT 1");
     $stmt->execute([':id' => $id]);
