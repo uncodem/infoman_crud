@@ -26,16 +26,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $update->execute([$ticket_id]);
             header("Location: ticket.php?id=" . $ticket_id);
             exit;
-        }
-
-        if ($action === 'reopen') {
+        } else if ($action === 'reopen') {
             $update = $pdo->prepare("UPDATE TICKET SET TK_RESOLVE_DATE = NULL WHERE TK_ID = ?");
             $update->execute([$ticket_id]);
             header("Location: ticket.php?id=" . $ticket_id);
             exit;
-        }
-
-        if ($action === 'reply') {
+        } else if ($action === 'reply') {
             $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
             $msg = validate_required('CHAT_MSG', $_POST['chat_msg'] ?? '', $errors);
             
@@ -49,23 +45,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header("Location: ticket.php?id=" . $ticket_id);
                 exit;
             }
-        }
-
-        if ($action === 'delete_reply') {
+        } else if ($action === 'delete_reply') {
             $msgId = validate_int('CHAT_MSG_ID', $_POST['chatMsgId'] ?? '', $errors);
             if ($msgId !== null && empty($errors)) {
                 if (!record_exists($pdo, 'CHAT_MESSAGE', 'CHAT_MSG_ID', $msgId)) {
                     $errors[] = "Cannot delete reply: Message {$msgId} does not exist.";
                 } else {
-                    $stmt = $pdo->prepare("DELETE FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ?");
-                    $stmt->execute([$msgId]);
+                    $stmt = $pdo->prepare("DELETE FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ? AND TK_ID = ?");
+                    $stmt->execute([$msgId, $ticket_id]);
                     header("Location: ticket.php?id=" . $ticket_id);
                     exit;
                 }
             }
-        }
-
-        if ($action === 'edit_ticket') {
+        } else if ($action === 'edit_ticket') {
             $accInput = trim($_POST['acc_id'] ?? '');
             $accId = ($accInput === '') ? null : validate_uuid('ACC_ID', $accInput, $errors, false);
             $tagId = validate_int('TAG_ID', $_POST['tag_id'] ?? '', $errors, 1);
@@ -85,9 +77,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 }
             }
             $editTicket = true;
-        }
-
-        if ($action === 'edit_reply') {
+        } else if ($action === 'edit_reply') {
             $msgId = validate_int('CHAT_MSG_ID', $_POST['chat_msg_id'] ?? '', $errors, 1);
             $accInput = trim($_POST['acc_id'] ?? '');
             $accId = ($accInput === '') ? null : validate_uuid('ACC_ID', $accInput, $errors, false);
@@ -97,7 +87,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
 
             if (empty($errors)) {
-                if (!record_exists($pdo, 'CHAT_MESSAGE', 'CHAT_MSG_ID', $msgId)) {
+                $check = $pdo->prepare("SELECT 1 FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ? AND TK_ID = ?");
+                $check->execute([$msgId, $ticket_id]);
+                if (!$check->fetchColumn()) {
                     $errors[] = "Cannot update reply: Message #{$msgId} does not exist.";
                 } else {
                     $stmt = $pdo->prepare("
