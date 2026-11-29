@@ -48,6 +48,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        if ($action === 'delete_reply') {
+            $msgId = validate_int('CHAT_MSG_ID', $_POST['chatMsgId'] ?? '', $errors);
+            if ($msgId !== null && empty($errors)) {
+                if (!record_exists($pdo, 'CHAT_MESSAGE', 'CHAT_MSG_ID', $msgId)) {
+                    $errors[] = "Cannot delete reply: Message {$msgid} does not exist.";
+                } else {
+                    $stmt = $pdo->prepare("DELETE FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ?");
+                    $stmt->execute([$msgId]);
+                    header("Location: ticket.php?id=" . $ticket_id);
+                    exit;
+                }
+            }
+        }
+
     } catch (PDOException $e) {
         $errors[] = format_pdo_error($e);
     }
@@ -151,10 +165,17 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
         <?php else: ?>
             <?php foreach($messages as $m): ?>
                 <div class="msg <?= $m['ACC_TAG'] === 'ADMIN' ? 'is-admin' : '' ?>">
-                    <div class="meta">
-                        <strong><?= e($m['ACC_NAME'])?></strong>
-                        <small><?= e($m['ACC_TAG'])?></small>
-                        &middot; <?= e($m['CHAT_TIMESTAMP']) ?>
+                    <div class="meta msg-header">
+                        <span>
+                            <strong><?= e($m['ACC_NAME'])?></strong>
+                            <small><?= e($m['ACC_TAG'])?></small>
+                            &middot; <?= e($m['CHAT_TIMESTAMP']) ?>
+                        </span>
+                        <form method="POST" onsubmit="return confirm('Are you sure you want to delete this reply?');">
+                            <input type="hidden" name="action" value="delete_reply"/>
+                            <input type="hidden" name="chatMsgId" value="<?= (int)$m['CHAT_MSG_ID'] ?>"/>
+                            <button type="submit" class="btn-danger">&#x2716;</button>
+                        </form>
                     </div>
                     <div class="msg-body">
                         <?= nl2br(e($m['CHAT_MSG'])) ?>

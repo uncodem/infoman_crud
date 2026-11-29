@@ -323,7 +323,6 @@ button:hover, .btn:hover {
     margin-bottom: 0.35rem;
 }
 
-/* Future Reply Form */
 .reply-form {
     display: flex;
     flex-direction: column;
