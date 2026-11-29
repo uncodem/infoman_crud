@@ -43,6 +43,7 @@ $permCols = [
                     <?php foreach ($permCols as $col): ?>
                         <th><?= e($col) ?></th>
                     <?php endforeach; ?>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -54,6 +55,16 @@ $permCols = [
                                 <input type="checkbox" disabled <?= (int)$level[$col] === 1 ? 'checked' : ''?>/>
                             </td>
                         <?php endforeach; ?>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-secondary" href="permissions.php?editPerm=<?= (int)$level['PERM_LEVEL'] ?>">Edit</a>
+                                <form method="POST" onsubmit="return confirm('Are you sure you want to delete this level?');">
+                                    <input type="hidden" name="action" value="delete_level"/>
+                                    <input type="hidden" name="perm_level" value="<?= (int)$level['PERM_LEVEL'] ?>"/>
+                                    <button type="submit" class="btn-danger">&#x2716;</button>
+                                </form>
+                            </div>
+                        </td>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
