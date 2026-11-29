@@ -46,8 +46,10 @@ try {
                         <td><?= e(trim($account['ACC_TAG'])) ?></td>
                         <td><?= (int)$account['PERM_LEVEL'] ?></td>
                         <td>
-                            <?php if ($account['BAN_PERIOD'] !== null): ?>
-                                e(trim($account['BAN_PERIOD']))
+                            <?php if ($account['ACC_BAN_PERIOD'] !== null): ?>
+                                <strong>
+                                    <?= e(trim($account['ACC_BAN_PERIOD'])) ?>
+                                </strong>
                             <?php else: ?>
                                 Not banned.
                             <?php endif; ?>
