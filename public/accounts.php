@@ -87,6 +87,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $editAccount = $oldAccId;
         } else if ($action === 'delete_account') {
             $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
+            $accName = validate_required('ACC_NAME', $_POST['acc_name'] ?? '', $errors);
             if ($accId !== null && empty($errors)) {
                 if (!record_exists($pdo, 'ACCOUNTS', 'ACC_ID', $accId)) {
                     $errors[] = "Cannot delete: Account {$accId} does not exist.";
