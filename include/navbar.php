@@ -7,6 +7,7 @@ $navLinks = [
     'accounts.php' => 'Accounts',
     'tags.php' => 'Tags',
     'permissions.php' => 'Permissions',
+    'players.php' => 'Players'
 ];
 
 $navParents = [
