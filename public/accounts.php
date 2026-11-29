@@ -1,8 +1,18 @@
 <?php
-    require_once __DIR__ . "/../config/db.php";
-    require_once __DIR__ . "/../include/validator.php";
 
-    
+require_once __DIR__ . "/../config/db.php";
+require_once __DIR__ . "/../include/validator.php";
+
+$pdo = get_db_connection(true);
+
+$errors = [];
+
+$accounts = [];
+try {
+    $accounts = $pdo->query("SELECT * FROM ACCOUNTS")->fetchAll();
+} catch (PDOException $e) {
+    $errors[] = format_pdo_error($e);
+}
 
 ?>
 
@@ -10,8 +20,41 @@
 <html>
     <head>
         <title>Accounts table</title>
+        <link rel="stylesheet" href="style.css"/>
     </head>
     <body>
+        <?php foreach($errors as $e): ?>
+            <div class="alert alert-error"><?= e($e) ?></div>
+        <?php endforeach; ?>
+
         <h1>Accounts</h1>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Tag</th>
+                    <th>Permission Level</th>
+                    <th>Ban Period</th>
+                </tr>
+            </thead>
+            <tbody>
+                <?php foreach($accounts as $account): ?>
+                    <tr>
+                        <td><?= e(trim($account['ACC_ID'])) ?></td>
+                        <td><?= e(trim($account['ACC_NAME'])) ?></td>
+                        <td><?= e(trim($account['ACC_TAG'])) ?></td>
+                        <td><?= (int)$account['PERM_LEVEL'] ?></td>
+                        <td>
+                            <?php if ($account['BAN_PERIOD'] !== null): ?>
+                                e(trim($account['BAN_PERIOD']))
+                            <?php else: ?>
+                                Not banned.
+                            <?php endif; ?>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
+        </table>
     </body>
 </html>
