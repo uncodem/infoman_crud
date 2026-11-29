@@ -187,6 +187,44 @@ input:focus, select:focus, textarea:focus {
     outline-offset: -1px;
 }
 
+input[type="checkbox"] {
+    appearance: none;
+    -webkit-appearance: none;
+    display: inline-grid;
+    place-content: center;
+    width: 1.05rem;
+    height: 1.05rem;
+    padding: 0;
+    margin: 0;
+    border: 1px solid var(--border);
+    border-radius: 3px;
+    background: var(--surface);
+    cursor: pointer;
+}
+
+input[type="checkbox"]::after {
+    content: "";
+    width: 0.55rem;
+    height: 0.28rem;
+    border-left: 2px solid #fff;
+    border-bottom: 2px solid #fff;
+    transform: rotate(-45deg) translate(1px, -1px);
+    opacity: 0;
+}
+
+input[type="checkbox"]:checked {
+    background: var(--accent);
+    border-color: var(--accent);
+}
+
+input[type="checkbox"]:checked::after {
+    opacity: 1;
+}
+
+input[type="checkbox"]:disabled {
+    cursor: default;
+}
+
 .actions {
     display: flex;
     gap: 0.4rem;
@@ -323,7 +361,6 @@ button:hover, .btn:hover {
     margin-bottom: 0.35rem;
 }
 
-/* Future Reply Form */
 .reply-form {
     display: flex;
     flex-direction: column;

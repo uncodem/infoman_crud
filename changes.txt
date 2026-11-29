@@ -1,3 +1,13 @@
 
 2026-11-27
     - Changed schema to remove TK_STATUS field. Resolved status could simply be gotten from the TK_RESOLVE_DATE field.
+
+2026-11-29
+    - Changed schema to make CHAT_MESSAGE's FK to TK_ID on delete cascade
+    - Additionally, made the FK's to ACCOUNT's ACC_ID to be set null on delete. (TICKET, CHAT_MESSAGE)
+        - PLAYER is an exception in that its a CASCADE
+    - Made TAGS' TAG_NAME UNIQUE
+    - Made PERMISSION's PERM_LEVEL UNSIGNGED
+
+Planned:
+    - Change TAG_ID type from INT to some other int
