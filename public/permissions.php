@@ -63,12 +63,36 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
             $editPerm = $oldPermLevel;
         } else if ($action === 'delete_perm') {
-            $permLevel = validate_int('PERM_LEVEL', $_POST['perm_level'], $errors, 0, 255);
+            $permLevel = validate_int('PERM_LEVEL', $_POST['perm_level'] ?? '', $errors, 0, 255);
+            if ($permLevel && !record_exists($pdo, "PERMISSION", "PERM_LEVEL", $permLevel)) {
+                $errors[] = "Cannot delete: Permission level {$permLevel} does not exist";
+            }
+
             if (empty($errors)) {
+                
                 $stmt = $pdo->prepare("DELETE FROM PERMISSION WHERE PERM_LEVEL = ?");
-                $stmt->execute([$permLevel]);
+                $stmt->execute([$permLevel]); 
 
                 flash("Permission level {$permLevel} has been deleted.");
+                header("Location: permissions.php");
+                exit;
+            }
+        } else if ($action === 'create_perm') {
+            $permLevel = validate_int('PERM_LEVEL', $_POST['perm_level'] ?? '', $errors, 0, 255);
+            if (empty($errors)) {
+                $columns = ["PERM_LEVEL"];
+                $params = [$permLevel];
+                $paramStr = "?";
+                foreach ($permCols as $col => $value) {
+                    $columns[] = "{$col}";
+                    $params[] = isset($_POST[$col]) ? 1 : 0;
+                    $paramStr .= ", ?";
+                }
+
+                $stmt = $pdo->prepare("INSERT INTO PERMISSION (" . implode(",", $columns) .") VALUES ({$paramStr})");
+                $stmt->execute($params);
+
+                flash("Permission level {$permLevel} has been created.");
                 header("Location: permissions.php");
                 exit;
             }
