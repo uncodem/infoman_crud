@@ -20,8 +20,33 @@ $tags = $pdo->query($sqlEverything)->fetchAll();
     </head>
     <body>
         <?php require __DIR__ . "/../include/navbar.php"; ?>
-        
+
         <h1>Ticket Tags</h1>
+
+        <details>
+            <summary>Create New Tag</summary>
+            <form method="POST">
+                <input type="hidden" name="action" value="create_tag">
+                <label>
+                    Tag Name
+                    <input 
+                        type="text" 
+                        name="tag_name" 
+                        maxlength="15" 
+                        placeholder="e.g. GLITCHES"
+                    >
+                </label>
+                <label>
+                    Description
+                    <textarea 
+                        name="tag_desc" 
+                        placeholder="Describe your tag in 1-2 sentences..."></textarea>
+                </label>
+
+                <input type="submit" value="Create Tag">
+            </form>
+        </details>
+        
         <table>
             <tr>
                 <th>ID</th>
@@ -36,9 +61,5 @@ $tags = $pdo->query($sqlEverything)->fetchAll();
             </tr>
             <?php endforeach; ?>
         </table>
-
-        <form>
-
-        </form>
     </body>
 </html>
