@@ -52,7 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 $stmt = $pdo->prepare("INSERT INTO TICKET (TK_DESC, TAG_ID, ACC_ID) VALUES (?, ?, ?)");
                 $stmt->execute([$desc, $tagId, $accId]);
 
-                $resolveVar = $showResolved ? "?show_resolved=1" : '';
+                flash("Ticket #" . $pdo->lastInsertId() . " created.");
+
+                $resolveVar = $showResolved ? "?show_resolved=1" : ''; 
                 header("Location: index.php" . $resolveVar);
                 exit;
             }
@@ -64,6 +66,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $stmt = $pdo->prepare('DELETE FROM TICKET WHERE TK_ID = ?');
                     $stmt->execute([$tkId]);
+
+                    flash("Ticket {$tkId} has been deleted along with its replies.");
 
                     $resolveVar = $showResolved ? "?show_resolved=1" : '';
                     header("Location: index.php" . $resolveVar);

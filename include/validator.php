@@ -139,6 +139,9 @@ function format_pdo_error(PDOException $e): string {
         1264 => "Out of range value: the number exceeds the column's allowed limits.",
         1366 => "Incorrect datatype: the database rejected the value format.",
         1406 => "Input too long: one of the fields exceeds its maximum column length.",
+        1048 => "A required field was missing: the database does not allow NULL here.",
+        1265 => "Data truncated: the value does not fit the column.",
+        1292 => "Invalid date or time: the database rejected that value.",
         default => "Database error: " . $e->getMessage(),
     };
 }
@@ -149,3 +152,18 @@ function record_exists(PDO $pdo, string $table, string $pkCol, mixed $id): bool 
     return $stmt->fetchColumn() !== false;
 }
 
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
+
+function flash(string $msg, string $type = 'success'): void {
+    $_SESSION['flash'][] = ['type' => $type, 'msg' => $msg];
+}
+
+function render_flash(): void {
+    foreach ($_SESSION['flash'] ?? [] as $f) {
+        $type = $f['type'] === 'error' ? 'error' : 'success';
+        echo '<div class="alert alert-' . $type . '">' . e($f['msg']) . '</div>';
+    }
+    unset($_SESSION['flash']);
+}

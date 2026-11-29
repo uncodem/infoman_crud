@@ -24,3 +24,5 @@ $navActive = $navParents[$navCurrent] ?? $navCurrent;
         </a>
     <?php endforeach; ?>
 </nav>
+
+<?php render_flash(); ?>
