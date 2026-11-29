@@ -20,7 +20,7 @@ $sql = <<<SQL
         COUNT(c.CHAT_MSG_ID) AS MSG_COUNT
     FROM TICKET t
     JOIN TAGS tg ON t.TAG_ID = tg.TAG_ID
-    JOIN ACCOUNTS a ON t.ACC_ID = a.ACC_ID
+    LEFT JOIN ACCOUNTS a ON t.ACC_ID = a.ACC_ID
     LEFT JOIN CHAT_MESSAGE c ON t.TK_ID = c.TK_ID
     {$whereClause}
     GROUP BY t.TK_ID
@@ -176,7 +176,13 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
                         </a>
                     </td>
                     <td> <span class="tag"><?= e(trim($ticket['TAG_NAME'])) ?></span> </td>
-                    <td><?= e($ticket['ACC_NAME']) ?> <small>(<?= e($ticket['ACC_TAG']) ?>)</small></td>
+                    <td>
+                        <?php if ($ticket['ACC_NAME'] !== null): ?>
+                            <?= e($ticket['ACC_NAME']) ?> <small>(<?= e($ticket['ACC_TAG']) ?>)</small>
+                        <?php else: ?>
+                            <em>[Deleted Account]</em>
+                        <?php endif; ?>
+                    </td>
                     <td class="desc">
                         <a href="ticket.php?id=<?= (int)$ticket['TK_ID'] ?>">
                             <?= e(mb_strimwidth($ticket['TK_DESC'], 0, 120, '...')) ?>

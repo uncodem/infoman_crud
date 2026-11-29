@@ -80,7 +80,7 @@ $stmt = $pdo->prepare(<<<SQL
         a.ACC_TAG
     FROM TICKET t
     JOIN TAGS tg ON t.TAG_ID = tg.TAG_ID
-    JOIN ACCOUNTS a ON t.ACC_ID = a.ACC_ID
+    LEFT JOIN ACCOUNTS a ON t.ACC_ID = a.ACC_ID
     WHERE t.TK_ID = ?
 SQL);
 
@@ -100,7 +100,7 @@ $msgStmt = $pdo->prepare(<<<SQL
         a.ACC_NAME,
         a.ACC_TAG
     FROM CHAT_MESSAGE c 
-    JOIN ACCOUNTS a ON c.ACC_ID = a.ACC_ID
+    LEFT JOIN ACCOUNTS a ON c.ACC_ID = a.ACC_ID
     WHERE c.TK_ID = ?
     ORDER BY c.CHAT_TIMESTAMP ASC, c.CHAT_MSG_ID ASC
 SQL);
@@ -149,7 +149,11 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
 
         <div class="card">
             <div class="meta">
-                Opened by <strong><?= e($ticket['ACC_NAME']) ?></strong> (<?= e($ticket['ACC_TAG']) ?>)
+                <?php if ($ticket['ACC_NAME'] !== null): ?>
+                    Opened by <strong><?= e($ticket['ACC_NAME']) ?></strong> (<?= e($ticket['ACC_TAG']) ?>)
+                <?php else: ?>
+                    Opened by <em>[Deleted Account]</em>
+                <?php endif; ?>
                 on <?= e($ticket['TK_CREATE_DATE']) ?>
                 <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
                     &middot; Resolved on <?= e($ticket['TK_RESOLVE_DATE']) ?>
@@ -167,8 +171,12 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
                 <div class="msg <?= $m['ACC_TAG'] === 'ADMIN' ? 'is-admin' : '' ?>">
                     <div class="meta msg-header">
                         <span>
-                            <strong><?= e($m['ACC_NAME'])?></strong>
-                            <small><?= e($m['ACC_TAG'])?></small>
+                            <?php if ($m['ACC_NAME'] !== null): ?>
+                                <strong><?= e($m['ACC_NAME'])?></strong>
+                                <small><?= e($m['ACC_TAG'])?></small>
+                            <?php else: ?>
+                                <em>[Deleted Account]</em>
+                            <?php endif;?>
                             &middot; <?= e($m['CHAT_TIMESTAMP']) ?>
                         </span>
                         <form method="POST" onsubmit="return confirm('Are you sure you want to delete this reply?');">
