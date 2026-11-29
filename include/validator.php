@@ -35,7 +35,9 @@ function validate_int(
         return null;
     }
 
-    $intVal = filter_var($trimmed, FILTER_VALIDATE_INT);
+    $normalized = preg_replace('/^([+-]?)0+(?=\d)/', '$1', $trimmed);
+
+    $intVal = filter_var($normalized, FILTER_VALIDATE_INT);
     if ($intVal === false) {
         $errors[] = "{$field} must be a valid integer.";
         return null;

@@ -95,10 +95,20 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <h1>Permissions</h1>
 
         <details class="card">
-            <summary style="cursor: pointer; font-weight: 700;">+ New Permission Level</summary>
+            <summary style="cursor: pointer; font-weight: 700;">+ Create Permission Level</summary>
             <form method="POST" novalidate style="margin-top: 1rem;">
                 <input type="hidden" name="action" value="create_perm"/>
                 <div class="form-grid" style="margin-bottom: 0.85rem;">
+                    <label>
+                        Perm Level
+                        <input type="number" name="perm_level" min="0" max="255"/>
+                    </label>
+                    <?php foreach($permCols as $key => $val): ?>
+                        <label>
+                            <?= e(trim($val)) ?>
+                            <input type="checkbox" name="<?= $key ?>" value="1"/>
+                        </label>
+                    <?php endforeach; ?>
                 </div>
                 <button type="submit">Create Permission Level</button>
             </form>
