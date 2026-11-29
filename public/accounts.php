@@ -5,7 +5,7 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
-$editAccount = $_GET["editAcc"] ?: null;
+$editAccount = $_GET["editAcc"] ?? null;
 
 $errors = [];
 
@@ -55,7 +55,7 @@ try {
             <tbody>
                 <?php foreach($accounts as $account): ?>
                     <tr>
-                        <td><?= e(trim($account['ACC_ID'])) ?></td>
+                        <td class="mono"><?= e(trim($account['ACC_ID'])) ?></td>
                         <td><?= e(trim($account['ACC_NAME'])) ?></td>
                         <td><?= e(trim($account['ACC_TAG'])) ?></td>
                         <td><?= (int)$account['PERM_LEVEL'] ?></td>
@@ -70,10 +70,10 @@ try {
                         </td>
                         <td>
                             <div class="actions">
-                                <a class="btn btn-secondary" href="<?= "accounts.php?editAcc={$account['ACC_ID']}" ?>">Edit</a>
+                                <a class="btn btn-secondary" href="accounts.php?editAcc=<?= e($account['ACC_ID']) ?>">Edit</a>
                                 <form method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
                                     <input type="hidden" name="action" value="delete_account"/>
-                                    <input type="hidden" name="acc_id" value="<?= (int)$account['ACC_ID']?>"/>
+                                    <input type="hidden" name="acc_id" value="<?= e($account['ACC_ID']) ?>"/>
                                     <button type="submit" class="btn-danger">&#x2716;</button>
                                 </form>
                             </div>
