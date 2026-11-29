@@ -36,6 +36,7 @@ try {
                     <th>Tag</th>
                     <th>Permission Level</th>
                     <th>Ban Period</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
             <tbody>
@@ -53,6 +54,16 @@ try {
                             <?php else: ?>
                                 Not banned.
                             <?php endif; ?>
+                        </td>
+                        <td>
+                            <div class="actions">
+                                <a class="btn btn-secondary" href="<?= "accounts.php?editAcc={$account['ACC_ID']}" ?>">Edit</a>
+                                <form method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
+                                    <input type="hidden" name="action" value="delete_account"/>
+                                    <input type="hidden" name="acc_id" value="<?= (int)$account['ACC_ID']?>"/>
+                                    <button type="submit" class="btn-danger">&#x2716;</button>
+                                </form>
+                            </div>
                         </td>
                     </tr>
                 <?php endforeach; ?>
