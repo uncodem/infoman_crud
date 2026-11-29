@@ -33,6 +33,51 @@ $permCols = [
     'PERM_KICK' => 'Kick Players',
 ];
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    try {
+        if ($action === 'edit_perm') {
+            $oldPermLevel = validate_int("Original PERM_LEVEL", $_POST['old_perm_level'] ?? '', $errors, 0, 255);
+            $permLevel = validate_int("PERM_LEVEL", $_POST['perm_level'] ?? '', $errors, 0, 255);
+
+            if (empty($errors)) {
+                if (!record_exists($pdo, "PERMISSION", "PERM_LEVEL", $oldPermLevel)) {
+                    $errors[] = "Cannot update: Permission level {$oldPermLevel} does not exist.";
+                } else {
+                    $setParts = ["PERM_LEVEL = ?"];
+                    $params = [$permLevel];
+                    foreach ($permCols as $col => $value) {
+                        $setParts[] = "{$col} = ?";
+                        $params[] = isset($_POST[$col]) ? 1 : 0;
+                    }
+
+                    $params[] = $oldPermLevel;
+                    $sql = "UPDATE PERMISSION SET " . implode(', ', $setParts) . " WHERE PERM_LEVEL = ?";
+                    $stmt = $pdo->prepare($sql);
+                    $stmt->execute($params);
+
+                    flash("Permission level {$permLevel} has been updated.");
+                    header("Location: permissions.php");
+                    exit;
+                }
+            }
+            $editPerm = $oldPermLevel;
+        } else if ($action === 'delete_perm') {
+            $permLevel = validate_int('PERM_LEVEL', $_POST['perm_level'], $errors, 0, 255);
+            if (empty($errors)) {
+                $stmt = $pdo->prepare("DELETE FROM PERMISSION WHERE PERM_LEVEL = ?");
+                $stmt->execute([$permLevel]);
+
+                flash("Permission level {$permLevel} has been deleted.");
+                header("Location: permissions.php");
+                exit;
+            }
+        }
+    } catch (PDOException $e) {
+        $errors[] = format_pdo_error($e);
+    }
+}
+
 ?>
 
 <!DOCTYPE HTML>
@@ -50,8 +95,9 @@ $permCols = [
         <h1>Permissions</h1>
 
         <?php if ($editPerm !== null): ?>
-            <form id="edit-perm" method="POST">
+            <form id="edit-perm" method="POST" novalidate>
                 <input type="hidden" name="action" value="edit_perm"/>
+                <input type="hidden" name="old_perm_level" value="<?= (int)$editPerm ?>"/>
             </form>
         <?php endif; ?>
 
@@ -68,7 +114,14 @@ $permCols = [
             <tbody>
                 <?php foreach ($levels as $level): ?>
                     <tr>
-                        <td><?= (int)$level['PERM_LEVEL'] ?></td>
+                        <td>
+                            <?php if ((int)$level['PERM_LEVEL'] === $editPerm): ?>
+                                <input type="text" name="perm_level" form="edit-perm" style="width: 5rem;"
+                                    value="<?= e(($action ?? '') === 'edit_perm' ? ($_POST['perm_level'] ?? '') : (string)$level['PERM_LEVEL']) ?>"/>
+                            <?php else: ?>
+                                <?= (int)$level['PERM_LEVEL'] ?>
+                            <?php endif; ?>
+                        </td>
                         <?php foreach ($permCols as $col => $value): ?>
                             <td>
                                 <input type="checkbox" 
@@ -83,7 +136,7 @@ $permCols = [
                                 <?php if ($editPerm !== (int)$level['PERM_LEVEL']): ?>
                                     <a class="btn btn-secondary" href="permissions.php?editPerm=<?= (int)$level['PERM_LEVEL'] ?>">Edit</a>
                                     <form method="POST" onsubmit="return confirm('Are you sure you want to delete this level?');">
-                                        <input type="hidden" name="action" value="delete_level"/>
+                                        <input type="hidden" name="action" value="delete_perm"/>
                                         <input type="hidden" name="perm_level" value="<?= (int)$level['PERM_LEVEL'] ?>"/>
                                         <button type="submit" class="btn-danger">&#x2716;</button>
                                     </form>
