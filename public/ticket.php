@@ -324,7 +324,7 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
         <datalist id="tag-options">
             <?php foreach ($tags as $tag): ?>
                 <option value="<?= e($tag['TAG_ID']) ?>">
-                    <?= e($tag['TAG_NAME']) ?>
+                    <?= e(trim($tag['TAG_NAME'])) ?>
                 </option>
             <?php endforeach; ?>
         </datalist>
