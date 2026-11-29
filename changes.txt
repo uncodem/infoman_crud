@@ -7,6 +7,7 @@
     - Additionally, made the FK's to ACCOUNT's ACC_ID to be set null on delete. (TICKET, CHAT_MESSAGE)
         - PLAYER is an exception in that its a CASCADE
     - Made TAGS' TAG_NAME UNIQUE
+    - Made PERMISSION's PERM_LEVEL UNSIGNGED
 
 Planned:
     - Change TAG_ID type from INT to some other int
