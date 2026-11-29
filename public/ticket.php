@@ -29,11 +29,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'resolve') {
             $update = $pdo->prepare("UPDATE TICKET SET TK_RESOLVE_DATE = NOW() WHERE TK_ID = ?");
             $update->execute([$ticket_id]);
+
+            flash("Ticket {$ticket_id} has been marked resolved.");
+
             header("Location: ticket.php?id=" . $ticket_id);
             exit;
         } else if ($action === 'reopen') {
             $update = $pdo->prepare("UPDATE TICKET SET TK_RESOLVE_DATE = NULL WHERE TK_ID = ?");
             $update->execute([$ticket_id]);
+
+            flash("Ticket {$ticket_id} has been marked unresolved.");
             header("Location: ticket.php?id=" . $ticket_id);
             exit;
         } else if ($action === 'reply') {
@@ -47,6 +52,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (empty($errors)) {
                 $update = $pdo->prepare("INSERT INTO CHAT_MESSAGE (CHAT_MSG, ACC_ID, TK_ID) VALUES (?, ?, ?)");
                 $update->execute([$msg, $accId, $ticket_id]);
+
+                flash("Reply posted.");
+
                 header("Location: ticket.php?id=" . $ticket_id);
                 exit;
             }
@@ -62,6 +70,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $stmt = $pdo->prepare("DELETE FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ? AND TK_ID = ?");
                     $stmt->execute([$msgId, $ticket_id]);
+
+                    flash("Reply {$msgId} has been deleted.");
+
                     header("Location: ticket.php?id=" . $ticket_id);
                     exit;
                 }
@@ -81,6 +92,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $stmt = $pdo->prepare("UPDATE TICKET SET TK_DESC = ?, TAG_ID = ?, ACC_ID = ? WHERE TK_ID = ?");
                     $stmt->execute([$desc, $tagId, $accId, $ticket_id]);
+
+                    flash("Ticket {$ticket_id} has been updated.");
+
                     header("Location: ticket.php?id=" . $ticket_id);
                     exit;
                 }
@@ -106,6 +120,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         SET CHAT_MSG = ?, ACC_ID = ?
                         WHERE CHAT_MSG_ID = ? AND TK_ID = ?
                     ");
+
+                    flash("Reply {$msgId} has been updated.");
+
                     $stmt->execute([$msg, $accId, $msgId, $ticket_id]);
                     header("Location: ticket.php?id=" . $ticket_id);
                     exit;

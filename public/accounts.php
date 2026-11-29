@@ -50,6 +50,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     VALUES (?, ?, ?, ?, ?)
                 SQL);
                 $stmt->execute([$accId, $accName, $banPeriod, $accTag, $permLevel]);
+
+                flash("Account {$accName} created.");
+
                 header("Location: accounts.php");
                 exit;
             }
@@ -75,6 +78,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         WHERE ACC_ID = ?
                     SQL);
                     $stmt->execute([$newAccId, $accName, $banPeriod, $accTag, $permLevel, $oldAccId]);
+
+                    flash("Account {$accName} updated.");
                     header("Location: accounts.php");
                     exit;
                 }
@@ -88,6 +93,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 } else {
                     $stmt = $pdo->prepare("DELETE FROM ACCOUNTS WHERE ACC_ID = ?");
                     $stmt->execute([$accId]);
+
+                    flash("Account {$accName} deleted.");
                     header("Location: accounts.php");
                     exit;
                 }
