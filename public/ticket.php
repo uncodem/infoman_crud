@@ -121,9 +121,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         WHERE CHAT_MSG_ID = ? AND TK_ID = ?
                     ");
 
-                    flash("Reply {$msgId} has been updated.");
-
                     $stmt->execute([$msg, $accId, $msgId, $ticket_id]);
+                    flash("Reply {$msgId} has been updated.");
                     header("Location: ticket.php?id=" . $ticket_id);
                     exit;
                 }
