@@ -278,15 +278,43 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
                             <?php endif;?>
                             &middot; <?= e($m['CHAT_TIMESTAMP']) ?>
                         </span>
-                        <form method="POST" onsubmit="return confirm('Are you sure you want to delete this reply?');">
-                            <input type="hidden" name="action" value="delete_reply"/>
-                            <input type="hidden" name="chatMsgId" value="<?= (int)$m['CHAT_MSG_ID'] ?>"/>
-                            <button type="submit" class="btn-danger">&#x2716;</button>
+                        <div class="actions">
+                            <a class="btn btn-secondary" href="ticket.php?id=<?= (int)$ticket_id ?>&edit_msg=<?= (int)$m['CHAT_MSG_ID'] ?>">Edit</a>
+                            <form method="POST" onsubmit="return confirm('Are you sure you want to delete this reply?');">
+                                <input type="hidden" name="action" value="delete_reply"/>
+                                <input type="hidden" name="chatMsgId" value="<?= (int)$m['CHAT_MSG_ID'] ?>"/>
+                                <button type="submit" class="btn-danger">&#x2716;</button>
+                            </form>
+                        </div>
+                    </div>
+                    <?php if ($editMsgId === (int)$m['CHAT_MSG_ID']): ?>
+                        <form method="POST" novalidate style="margin-top: 0.5rem;">
+                            <input type="hidden" name="action" value="edit_reply"/>
+                            <input type="hidden" name="chat_msg_id" value="<?= (int)$m['CHAT_MSG_ID'] ?>"/>
+                            <label style="margin-bottom: 0.5rem;">
+                                Author (ACC_ID — leave blank for NULL)
+                                <input type="text" name="acc_id" list="account-options" class="mono"
+                                    value="<?= e($_POST['acc_id'] ?? ($m['ACC_ID'] ?? '')) ?>"/>
+                            </label>
+                            <textarea name="chat_msg" rows="3" style="width: 100%; margin-bottom: 0.5rem;"><?= e($_POST['chat_msg'] ?? $m['CHAT_MSG']) ?></textarea>
+                            <div class="actions">
+                                <button type="submit">Save</button>
+                                <a class="btn btn-secondary" href="ticket.php?id=<?= (int)$ticket_id ?>">Cancel</a>
+                            </div>
+                            <datalist id="account-options">
+                                <?php foreach ($accounts as $acc): ?>
+                                    <option value="<?= e($acc['ACC_ID']) ?>">
+                                        <?= e($acc['ACC_NAME']) ?> (<?= e($acc['ACC_TAG']) ?>)
+                                    </option>
+                                <?php endforeach; ?>
+                            </datalist>
                         </form>
-                    </div>
-                    <div class="msg-body">
-                        <?= nl2br(e($m['CHAT_MSG'])) ?>
-                    </div>
+                    <?php else: ?>
+                        <div class="msg-body">
+                            <?= nl2br(e($m['CHAT_MSG'])) ?>
+                        </div>
+                    <?php endif; ?>
+
                 </div>
             <?php endforeach; ?>
         <?php endif; ?>
