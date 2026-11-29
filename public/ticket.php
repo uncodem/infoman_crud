@@ -65,6 +65,54 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             }
         }
 
+        if ($action === 'edit_ticket') {
+            $accInput = trim($_POST['acc_id'] ?? '');
+            $accId = ($accInput === '') ? null : validate_uuid('ACC_ID', $accInput, $errors, false);
+            $tagId = validate_int('TAG_ID', $_POST['tag_id'] ?? '', $errors, 1);
+            $desc = validate_required('TK_DESC', $_POST['tk_desc'] ?? '', $errors);
+            if ($desc !== null) {
+                validate_length('TK_DESC', $desc, 4000, $errors);
+            }
+
+            if (empty($errors)) {
+                if (!record_exists($pdo, 'TICKET', 'TK_ID', $ticket_id)) {
+                    $errors[] = "Cannot update: Ticket {$ticket_id} does not exist";
+                } else {
+                    $stmt = $pdo->prepare("UPDATE TICKET SET TK_DESC = ?, TAG_ID = ?, ACC_ID = ?, WHERE TK_ID = ?");
+                    $stmt->execute([$desc, $tagId, $accId, $ticket_id]);
+                    header("Location: ticket.php?id=" . $ticket_id);
+                    exit;
+                }
+            }
+            $editTicket = true;
+        }
+
+        if ($action === 'edit_reply') {
+            $msgId = validate_int('CHAT_MSG_ID', $_POST['chat_msg_id'] ?? '', $errors, 1);
+            $accInput = trim($_POST['acc_id'] ?? '');
+            $accId = ($accInput === '') ? null : validate_uuid('ACC_ID', $accInput, $errors, false);
+            $msg = validate_required('CHAT_MSG', $_POST['chat_msg'] ?? '', $errors);
+            if ($msg !== null) {
+                validate_length('CHAT_MSG', $msg, 4000, $errors);
+            }
+
+            if (empty($errors)) {
+                if (!record_exists($pdo, 'CHAT_MESSAGE', 'CHAT_MSG_ID', $msgId)) {
+                    $errors[] = "Cannot update reply: Message #{$msgId} does not exist.";
+                } else {
+                    $stmt = $pdo->prepare("
+                        UPDATE CHAT_MESSAGE
+                        SET CHAT_MSG = ?, ACC_ID = ?
+                        WHERE CHAT_MSG_ID = ? AND TK_ID = ?
+                    ");
+                    $stmt->execute([$msg, $accId, $msgId, $ticket_id]);
+                    header("Location: ticket.php?id=" . $ticket_id);
+                    exit;
+                }
+            }
+            $editMsgId = $msgId;
+        }
+
     } catch (PDOException $e) {
         $errors[] = format_pdo_error($e);
     }
