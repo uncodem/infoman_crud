@@ -27,6 +27,21 @@ try {
     $errors[] = format_pdo_error($e);
 }
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $action = $_POST['action'] ?? '';
+    try {
+        if ($action === 'create_account') {
+
+        } else if ($action === 'edit_account') {
+
+        } else if ($action === 'delete_account') {
+
+        }
+    } catch(PDOException $e) {
+        $errors[] = format_pdo_error($e);
+    }
+}
+
 ?>
 
 <!DOCTYPE HTML>
@@ -41,6 +56,47 @@ try {
         <?php endforeach; ?>
 
         <h1>Accounts</h1>
+
+        <details class="card">
+            <summary style="cursor: pointer; font-weight: 700;">+ New Account</summary>
+            <form method="POST" novalidate style="margin-top: 1rem;">
+                <input type="hidden" name="action" value="create_account"/>
+                <div class="form-grid" style="margin-bottom: 0.85rem;">
+                    <label>
+                        Account ID (UUID)
+                        <input type="text" name="acc_id" class="mono"
+                            value="<?= e($formAction === 'create_account' ? ($_POST['acc_id'] ?? '') : '') ?>"
+                            placeholder="e.g. 11111111-2222-3333-4444-555555555555"/>
+                    </label>
+                    <label>
+                        Name (ACC_NAME)
+                        <input type="text" name="acc_name"
+                            value="<?= e($formAction === 'create_account' ? ($_POST['acc_name'] ?? '') : '') ?>"
+                            placeholder="Max 32 chars"/>
+                    </label>
+                    <label>
+                        Tag (PLAYER / ADMIN)
+                        <input type="text" name="acc_tag" list="acc-tag-options"
+                            value="<?= e($formAction === 'create_account' ? ($_POST['acc_tag'] ?? '') : '') ?>"
+                            placeholder="PLAYER or ADMIN"/>
+                    </label>
+                    <label>
+                        Permission Level
+                        <input type="text" name="perm_level" list="perm-options"
+                            value="<?= e($formAction === 'create_account' ? ($_POST['perm_level'] ?? '') : '') ?>"
+                            placeholder="0, 1, or 2"/>
+                    </label>
+                    <label>
+                        Ban Period (optional)
+                        <input type="text" name="acc_ban_period"
+                            value="<?= e($formAction === 'create_account' ? ($_POST['acc_ban_period'] ?? '') : '') ?>"
+                            placeholder="YYYY-MM-DD HH:MM:SS"/>
+                    </label>
+                </div>
+                <button type="submit">Create Account</button>
+            </form>
+        </details>
+
         <table>
             <thead>
                 <tr>
