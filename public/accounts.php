@@ -232,6 +232,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <form method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
                                         <input type="hidden" name="action" value="delete_account"/>
                                         <input type="hidden" name="acc_id" value="<?= e($account['ACC_ID']) ?>"/>
+                                        <input type="hidden" name="acc_name" value="<?= e($account['ACC_NAME']) ?>"/>
                                         <button type="submit" class="btn-danger">&#x2716;</button>
                                     </form>
                                 </div>
