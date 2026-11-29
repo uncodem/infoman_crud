@@ -5,10 +5,10 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
-$displayEverything = "SELECT * FROM TAGS";
+$sqlEverything = "SELECT * FROM TAGS";
 
 $tags = [];
-$tags = $pdo->query($displayEverything)->fetchAll();
+$tags = $pdo->query($sqlEverything)->fetchAll();
 
 ?>
 
@@ -19,6 +19,8 @@ $tags = $pdo->query($displayEverything)->fetchAll();
         <link rel="stylesheet" href="style.css">
     </head>
     <body>
+        <?php require __DIR__ . "/../include/navbar.php"; ?>
+        
         <h1>Ticket Tags</h1>
         <table>
             <tr>
@@ -34,5 +36,9 @@ $tags = $pdo->query($displayEverything)->fetchAll();
             </tr>
             <?php endforeach; ?>
         </table>
+
+        <form>
+
+        </form>
     </body>
 </html>
