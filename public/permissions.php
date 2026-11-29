@@ -94,6 +94,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <h1>Permissions</h1>
 
+        <details class="card">
+            <summary style="cursor: pointer; font-weight: 700;">+ New Permission Level</summary>
+            <form method="POST" novalidate style="margin-top: 1rem;">
+                <input type="hidden" name="action" value="create_perm"/>
+                <div class="form-grid" style="margin-bottom: 0.85rem;">
+                </div>
+                <button type="submit">Create Permission Level</button>
+            </form>
+        </details>
+
         <?php if ($editPerm !== null): ?>
             <form id="edit-perm" method="POST" novalidate>
                 <input type="hidden" name="action" value="edit_perm"/>
