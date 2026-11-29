@@ -21,8 +21,11 @@ if ($editAccount) {
 }
 
 $accounts = [];
+$perms = [];
+
 try {
     $accounts = $pdo->query("SELECT * FROM ACCOUNTS")->fetchAll();
+    $perms = $pdo->query("SELECT PERM_LEVEL FROM PERMISSION")->fetchAll();
 } catch (PDOException $e) {
     $errors[] = format_pdo_error($e);
 }
@@ -31,11 +34,64 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
     try {
         if ($action === 'create_account') {
+            $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
+            $accName = validate_required('ACC_NAME', $_POST['acc_name'] ?? '', $errors);
+            if ($accName !== null) {
+                validate_length('ACC_NAME', $accName, 32, $errors);
+            }
 
+            $accTag = validate_enum('ACC_TAG', $_POST['acc_tag'] ?? '', ['PLAYER', 'ADMIN'], $errors);
+            $permLevel = validate_int('PERM_LEVEL', $_POST['perm_level'] ?? '', $errors, 0, 255);
+            $banPeriod = validate_datetime('ACC_BAN_PERIOD', $_POST['acc_ban_period'] ?? '', $errors, false);
+
+            if (empty($errors)) {
+                $stmt = $pdo->prepare(<<<SQL
+                    INSERT INTO ACCOUNTS (ACC_ID, ACC_NAME, ACC_BAN_PERIOD, ACC_TAG, PERM_LEVEL)
+                    VALUES (?, ?, ?, ?, ?)
+                SQL);
+                $stmt->execute([$accId, $accName, $banPeriod, $accTag, $permLevel]);
+                header("Location: accounts.php");
+                exit;
+            }
         } else if ($action === 'edit_account') {
+            $oldAccId = validate_uuid('Original ACC_ID', $_POST['old_acc_id'] ?? '', $errors);
+            $newAccId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
+            $accName = validate_required('ACC_NAME', $_POST['acc_name'] ?? '', $errors);
+            if ($accName !== null) {
+                validate_length('ACC_NAME', $accName, 32, $errors);
+            }
 
+            $accTag = validate_enum('ACC_TAG', $_POST['acc_tag'] ?? '', ['PLAYER', 'ADMIN'], $errors);
+            $permLevel = validate_int('PERM_LEVEL', $_POST['perm_level'] ?? '', $errors, 0, 255);
+            $banPeriod = validate_datetime('ACC_BAN_PERIOD', $_POST['acc_ban_period'] ?? '', $errors, false);
+
+            if (empty($errors)) {
+                if (!record_exists($pdo, 'ACCOUNTS', 'ACC_ID', $oldAccId)) {
+                    $errors[] = "Cannot update: Account {$oldAccId} does not exist.";
+                } else {
+                    $stmt = $pdo->prepare(<<<SQL
+                        UPDATE ACCOUNTS
+                        SET ACC_ID = ?, ACC_NAME = ?, ACC_BAN_PERIOD = ?, ACC_TAG = ?, PERM_LEVEL = ?
+                        WHERE ACC_ID = ?
+                    SQL);
+                    $stmt->execute([$newAccId, $accName, $banPeriod, $accTag, $permLevel, $oldAccId]);
+                    header("Location: accounts.php");
+                    exit;
+                }
+            }
+            $editAccount = $oldAccId;
         } else if ($action === 'delete_account') {
-
+            $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
+            if ($accId !== null && empty($errors)) {
+                if (!record_exists($pdo, 'ACCOUNTS', 'ACC_ID', $accId)) {
+                    $errors[] = "Cannot delete: Account {$accId} does not exist.";
+                } else {
+                    $stmt = $pdo->prepare("DELETE FROM ACCOUNTS WHERE ACC_ID = ?");
+                    $stmt->execute([$accId]);
+                    header("Location: accounts.php");
+                    exit;
+                }
+            }
         }
     } catch(PDOException $e) {
         $errors[] = format_pdo_error($e);
@@ -82,7 +138,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     </label>
                     <label>
                         Permission Level
-                        <input type="text" name="perm_level" list="perm-options"
+                        <input type="text" name="perm_level" list="perm-options" list="perm-levels"
                             value="<?= e($formAction === 'create_account' ? ($_POST['perm_level'] ?? '') : '') ?>"
                             placeholder="0, 1, or 2"/>
                     </label>
@@ -138,5 +194,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <?php endforeach; ?>
             </tbody>
         </table>
+        <datalist id="account-options">
+            <?php foreach ($accounts as $acc): ?>
+                <option value="<?= e($acc['ACC_ID']) ?>">
+                    <?= e($acc['ACC_NAME']) ?> (<?= e($acc['ACC_TAG']) ?>)
+                </option>
+            <?php endforeach; ?>
+        </datalist>
+        <datalist id="perm-levels">
+            <?php foreach ($perms as $perm): ?>
+                <option value="<?= (int)$perm['PERM_LEVEL'] ?>">
+                    e(perm['PERM_LEVEL'])
+                </option>
+            <?php endforeach; ?>
+        </datalist>
     </body>
 </html>
