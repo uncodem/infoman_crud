@@ -5,7 +5,20 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
+$editPerm = filter_input(INPUT_GET, "editPerm", FILTER_VALIDATE_INT);
+
 $errors = [];
+
+if ($editPerm !== null) {
+    $editPerm = validate_int('PERM_LEVEL', $_GET["editPerm"] ?? '', $errors, 0, 255);
+    if (!empty($errors)) $editPerm = null;
+    else {
+        if (!record_exists($pdo, 'PERMISSION', 'PERM_LEVEL', $editPerm)) {
+            $errors[] = "Permission level {$editPerm} does not exist";
+            $editPerm = null;
+        }
+    }
+}
 
 $levels = [];
 try {
@@ -36,6 +49,12 @@ $permCols = [
 
         <h1>Permissions</h1>
 
+        <?php if ($editPerm !== null): ?>
+            <form id="edit-perm" method="POST">
+                <input type="hidden" name="action" value="edit_perm"/>
+            </form>
+        <?php endif; ?>
+
         <table>
             <thead>
                 <tr>
@@ -52,17 +71,26 @@ $permCols = [
                         <td><?= (int)$level['PERM_LEVEL'] ?></td>
                         <?php foreach ($permCols as $col => $value): ?>
                             <td>
-                                <input type="checkbox" disabled <?= (int)$level[$col] === 1 ? 'checked' : ''?>/>
+                                <input type="checkbox" 
+                                    name="<?= e($col) ?>"
+                                    <?= (int)$level['PERM_LEVEL'] === $editPerm ? 'form="edit-perm"' : 'disabled' ?>
+                                    <?= (int)$level[$col] === 1 ? 'checked' : ''?>
+                                />
                             </td>
                         <?php endforeach; ?>
                         <td>
                             <div class="actions">
-                                <a class="btn btn-secondary" href="permissions.php?editPerm=<?= (int)$level['PERM_LEVEL'] ?>">Edit</a>
-                                <form method="POST" onsubmit="return confirm('Are you sure you want to delete this level?');">
-                                    <input type="hidden" name="action" value="delete_level"/>
-                                    <input type="hidden" name="perm_level" value="<?= (int)$level['PERM_LEVEL'] ?>"/>
-                                    <button type="submit" class="btn-danger">&#x2716;</button>
-                                </form>
+                                <?php if ($editPerm !== (int)$level['PERM_LEVEL']): ?>
+                                    <a class="btn btn-secondary" href="permissions.php?editPerm=<?= (int)$level['PERM_LEVEL'] ?>">Edit</a>
+                                    <form method="POST" onsubmit="return confirm('Are you sure you want to delete this level?');">
+                                        <input type="hidden" name="action" value="delete_level"/>
+                                        <input type="hidden" name="perm_level" value="<?= (int)$level['PERM_LEVEL'] ?>"/>
+                                        <button type="submit" class="btn-danger">&#x2716;</button>
+                                    </form>
+                                <?php else: ?>
+                                    <button type="submit" form="edit-perm">Save</button>
+                                    <a href="permissions.php" class="btn btn-secondary">Cancel</a>
+                                <?php endif; ?>
                             </div>
                         </td>
                     </tr>
