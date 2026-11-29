@@ -39,6 +39,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($action === 'edit_perm') {
             $oldPermLevel = validate_int("Original PERM_LEVEL", $_POST['old_perm_level'] ?? '', $errors, 0, 255);
             $permLevel = validate_int("PERM_LEVEL", $_POST['perm_level'] ?? '', $errors, 0, 255);
+            $editPerm = $oldPermLevel;
 
             if (empty($errors)) {
                 if (!record_exists($pdo, "PERMISSION", "PERM_LEVEL", $oldPermLevel)) {
@@ -61,15 +62,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     exit;
                 }
             }
-            $editPerm = $oldPermLevel;
         } else if ($action === 'delete_perm') {
             $permLevel = validate_int('PERM_LEVEL', $_POST['perm_level'] ?? '', $errors, 0, 255);
-            if ($permLevel != null && !record_exists($pdo, "PERMISSION", "PERM_LEVEL", $permLevel)) {
+            if ($permLevel !== null && !record_exists($pdo, "PERMISSION", "PERM_LEVEL", $permLevel)) {
                 $errors[] = "Cannot delete: Permission level {$permLevel} does not exist";
             }
 
             if (empty($errors)) {
-                
                 $stmt = $pdo->prepare("DELETE FROM PERMISSION WHERE PERM_LEVEL = ?");
                 $stmt->execute([$permLevel]); 
 
@@ -125,12 +124,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="form-grid" style="margin-bottom: 0.85rem;">
                     <label>
                         Perm Level
-                        <input type="text" name="perm_level"/>
+                        <input type="text" name="perm_level"
+                            value="<?= e($action === 'create_perm' ? ($_POST['perm_level'] ?? '') : '') ?>"/>
                     </label>
                     <?php foreach($permCols as $key => $val): ?>
                         <label>
                             <?= e(trim($val)) ?>
-                            <input type="checkbox" name="<?= $key ?>" value="1"/>
+                            <input type="checkbox" name="<?= e($key) ?>" value="1"
+                                <?= ($action === 'create_perm' && isset($_POST[$key])) ? 'checked' : '' ?>/>
                         </label>
                     <?php endforeach; ?>
                 </div>
@@ -157,27 +158,34 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </thead>
             <tbody>
                 <?php foreach ($levels as $level): ?>
+                    <?php $isEditingRow = ((int)$level['PERM_LEVEL'] === $editPerm); ?>
                     <tr>
                         <td>
-                            <?php if ((int)$level['PERM_LEVEL'] === $editPerm): ?>
+                            <?php if ($isEditingRow): ?>
                                 <input type="text" name="perm_level" form="edit-perm" style="width: 5rem;"
-                                    value="<?= e(($action ?? '') === 'edit_perm' ? ($_POST['perm_level'] ?? '') : (string)$level['PERM_LEVEL']) ?>"/>
+                                    value="<?= e($action === 'edit_perm' ? ($_POST['perm_level'] ?? '') : (string)$level['PERM_LEVEL']) ?>"/>
                             <?php else: ?>
                                 <?= (int)$level['PERM_LEVEL'] ?>
                             <?php endif; ?>
                         </td>
                         <?php foreach ($permCols as $col => $value): ?>
+                            <?php
+                                $isChecked = ($isEditingRow && $action === 'edit_perm')
+                                    ? isset($_POST[$col])
+                                    : ((int)$level[$col] === 1);
+                            ?>
                             <td>
                                 <input type="checkbox" 
                                     name="<?= e($col) ?>"
-                                    <?= (int)$level['PERM_LEVEL'] === $editPerm ? 'form="edit-perm"' : 'disabled' ?>
-                                    <?= (int)$level[$col] === 1 ? 'checked' : ''?>
+                                    value="1"
+                                    <?= $isEditingRow ? 'form="edit-perm"' : 'disabled' ?>
+                                    <?= $isChecked ? 'checked' : '' ?>
                                 />
                             </td>
                         <?php endforeach; ?>
                         <td>
                             <div class="actions">
-                                <?php if ($editPerm !== (int)$level['PERM_LEVEL']): ?>
+                                <?php if (!$isEditingRow): ?>
                                     <a class="btn btn-secondary" href="permissions.php?editPerm=<?= (int)$level['PERM_LEVEL'] ?>">Edit</a>
                                     <form method="POST" onsubmit="return confirm('Are you sure you want to delete this level?');">
                                         <input type="hidden" name="action" value="delete_perm"/>
