@@ -12,6 +12,11 @@ if (!$ticket_id) {
     exit("Invalid ticket id.");
 }
 
+if (!record_exists($pdo, "TICKET", "TK_ID", $ticket_id)) {
+    http_response_code(404);
+    exit("Ticket id {$ticket_id} not found.");
+}
+
 $editTicket = isset($_GET['edit_ticket']) && $_GET['edit_ticket'] === '1';
 $editMsgId = filter_input(INPUT_GET, 'edit_msg', FILTER_VALIDATE_INT) ?: null;
 
@@ -48,8 +53,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else if ($action === 'delete_reply') {
             $msgId = validate_int('CHAT_MSG_ID', $_POST['chatMsgId'] ?? '', $errors);
             if ($msgId !== null && empty($errors)) {
-                if (!record_exists($pdo, 'CHAT_MESSAGE', 'CHAT_MSG_ID', $msgId)) {
-                    $errors[] = "Cannot delete reply: Message {$msgId} does not exist.";
+
+                $check = $pdo->prepare("SELECT 1 FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ? AND TK_ID = ?");
+                $check->execute([$msgId, $ticket_id]);
+
+                if (!$check->fetchColumn()) {
+                    $errors[] = "Cannot delete reply: Message {$msgId} does not exist on this ticket.";
                 } else {
                     $stmt = $pdo->prepare("DELETE FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ? AND TK_ID = ?");
                     $stmt->execute([$msgId, $ticket_id]);
@@ -219,23 +228,6 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
                         <button type="submit">Save Changes</button>
                         <a class="btn btn-secondary" href="ticket.php?id=<?= (int)$ticket_id ?>">Cancel</a>
                     </div>
-
-                    <datalist id="account-options">
-                        <?php foreach ($accounts as $acc): ?>
-                            <option value="<?= e($acc['ACC_ID']) ?>">
-                                <?= e($acc['ACC_NAME']) ?> (<?= e($acc['ACC_TAG']) ?>)
-                            </option>
-                        <?php endforeach; ?>
-                    </datalist>
-
-                    <datalist id="tag-options">
-                        <?php foreach ($tags as $tag): ?>
-                            <option value="<?= e($tag['TAG_ID']) ?>">
-                                <?= e($tag['TAG_NAME']) ?>
-                            </option>
-                        <?php endforeach; ?>
-                    </datalist>
-
                 </form>
             <?php else: ?>
                 <div class="meta">
@@ -293,13 +285,6 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
                                 <button type="submit">Save</button>
                                 <a class="btn btn-secondary" href="ticket.php?id=<?= (int)$ticket_id ?>">Cancel</a>
                             </div>
-                            <datalist id="account-options">
-                                <?php foreach ($accounts as $acc): ?>
-                                    <option value="<?= e($acc['ACC_ID']) ?>">
-                                        <?= e($acc['ACC_NAME']) ?> (<?= e($acc['ACC_TAG']) ?>)
-                                    </option>
-                                <?php endforeach; ?>
-                            </datalist>
                         </form>
                     <?php else: ?>
                         <div class="msg-body">
@@ -328,6 +313,20 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
                 <button type="submit">Send Message</button>
             </form>
         </div>
+        <datalist id="account-options">
+            <?php foreach ($accounts as $acc): ?>
+                <option value="<?= e($acc['ACC_ID']) ?>">
+                    <?= e($acc['ACC_NAME']) ?> (<?= e($acc['ACC_TAG']) ?>)
+                </option>
+            <?php endforeach; ?>
+        </datalist>
 
+        <datalist id="tag-options">
+            <?php foreach ($tags as $tag): ?>
+                <option value="<?= e($tag['TAG_ID']) ?>">
+                    <?= e($tag['TAG_NAME']) ?>
+                </option>
+            <?php endforeach; ?>
+        </datalist>
     </body>
 </html>
