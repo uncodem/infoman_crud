@@ -30,8 +30,8 @@ try {
     $errors[] = format_pdo_error($e);
 }
 
+$action = $_POST['action'] ?? '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? '';
     try {
         if ($action === 'create_account') {
             $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
@@ -153,6 +153,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </form>
         </details>
 
+        <?php if ($editAccount): ?>
+            <form id="edit-account" method="POST" novalidate>
+                <input type="hidden" name="action" value="edit_account"/>
+                <input type="hidden" name="old_acc_id" value="<?= e(trim($editAccount))?>"/>
+            </form>
+        <?php endif; ?>
+
         <table>
             <thead>
                 <tr>
@@ -167,29 +174,59 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <tbody>
                 <?php foreach($accounts as $account): ?>
                     <tr>
-                        <td class="mono"><?= e(trim($account['ACC_ID'])) ?></td>
-                        <td><?= e(trim($account['ACC_NAME'])) ?></td>
-                        <td><?= e(trim($account['ACC_TAG'])) ?></td>
-                        <td><?= (int)$account['PERM_LEVEL'] ?></td>
+                    <?php if ($account['ACC_ID'] === $editAccount): ?>
                         <td>
-                            <?php if ($account['ACC_BAN_PERIOD'] !== null): ?>
-                                <strong>
-                                    <?= e(trim($account['ACC_BAN_PERIOD'])) ?>
-                                </strong>
-                            <?php else: ?>
-                                Not banned.
-                            <?php endif; ?>
+                            <input type="text" name="acc_id" class="mono" style="width: 100%;" form="edit-account"
+                                value="<?= e($action === 'edit_account' ? ($_POST['acc_id'] ?? '') : $account['ACC_ID']) ?>"/>
+                        </td>
+                        <td>
+                            <input type="text" name="acc_name" style="width: 100%;" form="edit-account"
+                                value="<?= e($action === 'edit_account' ? ($_POST['acc_name'] ?? '') : $account['ACC_NAME']) ?>"/>
+                        </td>
+                        <td>
+                            <input type="text" name="acc_tag" list="acc-tag-options" style="width: 100%;" form="edit-account"
+                                value="<?= e($action === 'edit_account' ? ($_POST['acc_tag'] ?? '') : $account['ACC_TAG']) ?>"/>
+                        </td>
+                        <td>
+                            <input type="text" name="perm_level" list="perm-options" style="width: 5rem;" form="edit-account"
+                                value="<?= e($action === 'edit_account' ? ($_POST['perm_level'] ?? '') : (string)$account['PERM_LEVEL']) ?>"/>
+                        </td>
+                        <td>
+                            <input type="text" name="acc_ban_period" style="width: 100%;" form="edit-account"
+                                placeholder="YYYY-MM-DD HH:MM:SS"
+                                value="<?= e($action === 'edit_account' ? ($_POST['acc_ban_period'] ?? '') : ($account['ACC_BAN_PERIOD'] ?? '')) ?>"/>
                         </td>
                         <td>
                             <div class="actions">
-                                <a class="btn btn-secondary" href="accounts.php?editAcc=<?= e($account['ACC_ID']) ?>">Edit</a>
-                                <form method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
-                                    <input type="hidden" name="action" value="delete_account"/>
-                                    <input type="hidden" name="acc_id" value="<?= e($account['ACC_ID']) ?>"/>
-                                    <button type="submit" class="btn-danger">&#x2716;</button>
-                                </form>
+                                <button type="submit" form="edit-account">Save</button>
+                                <a class="btn btn-secondary" href="accounts.php">Cancel</a>
                             </div>
                         </td>
+                    <?php else: ?>
+                            <td class="mono"><?= e(trim($account['ACC_ID'])) ?></td>
+                            <td><?= e(trim($account['ACC_NAME'])) ?></td>
+                            <td><?= e(trim($account['ACC_TAG'])) ?></td>
+                            <td><?= (int)$account['PERM_LEVEL'] ?></td>
+                            <td>
+                                <?php if ($account['ACC_BAN_PERIOD'] !== null): ?>
+                                    <strong>
+                                        <?= e(trim($account['ACC_BAN_PERIOD'])) ?>
+                                    </strong>
+                                <?php else: ?>
+                                    Not banned.
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <a class="btn btn-secondary" href="accounts.php?editAcc=<?= e($account['ACC_ID']) ?>">Edit</a>
+                                    <form method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
+                                        <input type="hidden" name="action" value="delete_account"/>
+                                        <input type="hidden" name="acc_id" value="<?= e($account['ACC_ID']) ?>"/>
+                                        <button type="submit" class="btn-danger">&#x2716;</button>
+                                    </form>
+                                </div>
+                            </td>
+                    <?php endif; ?>
                     </tr>
                 <?php endforeach; ?>
             </tbody>
@@ -203,10 +240,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </datalist>
         <datalist id="perm-levels">
             <?php foreach ($perms as $perm): ?>
-                <option value="<?= (int)$perm['PERM_LEVEL'] ?>">
-                    e(perm['PERM_LEVEL'])
-                </option>
+                <option value="<?= (int)$perm['PERM_LEVEL'] ?>"></option>
             <?php endforeach; ?>
+        </datalist>
+        <datalist id="acc-tag-options">
+            <option value="PLAYER"></option>
+            <option value="ADMIN"></option>
         </datalist>
     </body>
 </html>
