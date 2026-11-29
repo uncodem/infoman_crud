@@ -88,6 +88,7 @@ $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY
         <link href="./style.css" rel="stylesheet"/>
     </head>
     <body>
+        <?php require __DIR__ . "/../include/navbar.php"; ?>
         <?php foreach($errors as $e): ?>
             <div class="alert alert-error"><?= e($e) ?></div>
         <?php endforeach; ?>

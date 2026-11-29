@@ -107,6 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <link rel="stylesheet" href="style.css"/>
     </head>
     <body>
+        <?php require __DIR__ . "/../include/navbar.php"; ?>
         <?php foreach($errors as $e): ?>
             <div class="alert alert-error"><?= e($e) ?></div>
         <?php endforeach; ?>

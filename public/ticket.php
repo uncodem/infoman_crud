@@ -175,6 +175,7 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
         <link href="style.css" rel="stylesheet"/>
     </head>
     <body>
+        <?php require __DIR__ . "/../include/navbar.php"; ?>
         <a href="index.php">&larr; Back to all tickets</a>
 
         <?php foreach ($errors as $err): ?>
