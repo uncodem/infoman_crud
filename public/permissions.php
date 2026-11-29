@@ -33,8 +33,8 @@ $permCols = [
     'PERM_KICK' => 'Kick Players',
 ];
 
+$action = $_POST['action'] ?? '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $action = $_POST['action'] ?? '';
     try {
         if ($action === 'edit_perm') {
             $oldPermLevel = validate_int("Original PERM_LEVEL", $_POST['old_perm_level'] ?? '', $errors, 0, 255);
@@ -64,7 +64,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $editPerm = $oldPermLevel;
         } else if ($action === 'delete_perm') {
             $permLevel = validate_int('PERM_LEVEL', $_POST['perm_level'] ?? '', $errors, 0, 255);
-            if ($permLevel && !record_exists($pdo, "PERMISSION", "PERM_LEVEL", $permLevel)) {
+            if ($permLevel != null && !record_exists($pdo, "PERMISSION", "PERM_LEVEL", $permLevel)) {
                 $errors[] = "Cannot delete: Permission level {$permLevel} does not exist";
             }
 
@@ -118,14 +118,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <h1>Permissions</h1>
 
-        <details class="card">
+        <details class="card" <?= $action === 'create_perm' && !empty($errors) ? 'open' : '' ?>>
             <summary style="cursor: pointer; font-weight: 700;">+ Create Permission Level</summary>
             <form method="POST" novalidate style="margin-top: 1rem;">
                 <input type="hidden" name="action" value="create_perm"/>
                 <div class="form-grid" style="margin-bottom: 0.85rem;">
                     <label>
                         Perm Level
-                        <input type="number" name="perm_level" min="0" max="255"/>
+                        <input type="text" name="perm_level"/>
                     </label>
                     <?php foreach($permCols as $key => $val): ?>
                         <label>
