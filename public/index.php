@@ -8,6 +8,8 @@ $pdo = get_db_connection(true);
 $showResolved = isset($_GET['show_resolved']) && $_GET['show_resolved'] === '1';
 $whereClause = $showResolved ? '' : 'WHERE t.TK_RESOLVE_DATE IS NULL' ;
 
+$errors = [];
+
 $sql = <<<SQL
     SELECT
         t.TK_ID,
@@ -31,10 +33,8 @@ $tickets = [];
 try {
     $tickets = $pdo->query($sql)->fetchAll();
 } catch (PDOException $e) {
-    echo "" . $e->getMessage();
+    $errors[] = format_pdo_error($e);
 }
-
-$errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
@@ -56,9 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 header("Location: index.php" . $resolveVar);
                 exit;
             }
-        }
-
-        if ($action === 'delete_ticket') {
+        } else if ($action === 'delete_ticket') {
             $tkId = validate_int('TK_ID', $_POST['tk_id'] ?? '', $errors);
             if ($tkId !== null && empty($errors))  {
                 if (!record_exists($pdo, 'TICKET', 'TK_ID', $tkId)) {
