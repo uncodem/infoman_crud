@@ -5,7 +5,20 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
+$editAccount = $_GET["editAcc"] ?: null;
+
 $errors = [];
+
+if ($editAccount) {
+    validate_uuid("ACC_ID", $editAccount, $errors);
+    if (!empty($errors)) $editAccount = null;
+    else {
+        if (!record_exists($pdo, "ACCOUNTS", "ACC_ID", $editAccount)) {
+            $errors[] = "Account with ID {$editAccount} does not exist.";
+            $editAccount = null;
+        }
+    }
+}
 
 $accounts = [];
 try {
