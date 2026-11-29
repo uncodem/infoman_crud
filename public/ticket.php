@@ -12,6 +12,9 @@ if (!$ticket_id) {
     exit("Invalid ticket id.");
 }
 
+$editTicket = isset($_GET['edit_ticket']) && $_GET['edit_ticket'] === '1';
+$editMsgId = filter_input(INPUT_GET, 'edit_msg', FILTER_VALIDATE_INT) ?: null;
+
 $errors = [];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
@@ -52,7 +55,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $msgId = validate_int('CHAT_MSG_ID', $_POST['chatMsgId'] ?? '', $errors);
             if ($msgId !== null && empty($errors)) {
                 if (!record_exists($pdo, 'CHAT_MESSAGE', 'CHAT_MSG_ID', $msgId)) {
-                    $errors[] = "Cannot delete reply: Message {$msgid} does not exist.";
+                    $errors[] = "Cannot delete reply: Message {$msgId} does not exist.";
                 } else {
                     $stmt = $pdo->prepare("DELETE FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ?");
                     $stmt->execute([$msgId]);
@@ -74,6 +77,8 @@ $stmt = $pdo->prepare(<<<SQL
         t.TK_DESC,
         t.TK_CREATE_DATE,
         t.TK_RESOLVE_DATE,
+        t.TAG_ID, 
+        t.ACC_ID,
         tg.TAG_NAME,
         tg.TAG_DESC,
         a.ACC_NAME,
@@ -97,6 +102,7 @@ $msgStmt = $pdo->prepare(<<<SQL
         c.CHAT_MSG_ID,
         c.CHAT_MSG,
         c.CHAT_TIMESTAMP,
+        c.ACC_ID,
         a.ACC_NAME,
         a.ACC_TAG
     FROM CHAT_MESSAGE c 
@@ -109,6 +115,7 @@ $msgStmt->execute([$ticket_id]);
 $messages = $msgStmt->fetchAll();
 
 $accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY ACC_TAG, ACC_NAME")->fetchAll();
+$tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchAll();
 
 ?>
 
