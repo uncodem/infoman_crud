@@ -85,7 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <h1>Ticket Tags</h1>
 
-        <details>
+        <details class="card">
             <summary>Create New Tag</summary>
             <form method="POST">
                 <input type="hidden" name="action" value="create_tag">
@@ -152,13 +152,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <td><?= $tag['TAG_NAME'] ?></td>
                         <td><?= $tag['TAG_DESC'] ?></td>
                         <td>
-                            <a class="btn btn-secondary" href="tags.php?editingTag=<?= e($tag['TAG_ID']) ?>">Edit</a>
-
-                            <form method="POST" onsubmit="return confirm('Are you sure you want to delete this tag?');">
-                                <input type="hidden" name="action" value="delete_tag"/>
-                                <input type="hidden" name="tag_id" value="<?= (int)$tag['TAG_ID']?>"/>
-                                <button type="submit" class="btn-danger">Delete</button>
-                            </form>
+                            <div class="actions">
+                                <a class="btn btn-secondary" href="tags.php?editingTag=<?= e($tag['TAG_ID']) ?>">Edit</a>
+                                <form method="POST" onsubmit="return confirm('Are you sure you want to delete this tag?');">
+                                    <input type="hidden" name="action" value="delete_tag"/>
+                                    <input type="hidden" name="tag_id" value="<?= (int)$tag['TAG_ID']?>"/>
+                                    <button type="submit" class="btn-danger">Delete</button>
+                                </form>
+                            </div>
                         </td>
                     <?php endif; ?>
                 </tr>
