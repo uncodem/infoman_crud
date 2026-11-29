@@ -227,6 +227,23 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
                         <button type="submit">Save Changes</button>
                         <a class="btn btn-secondary" href="ticket.php?id=<?= (int)$ticket_id ?>">Cancel</a>
                     </div>
+
+                    <datalist id="account-options">
+                        <?php foreach ($accounts as $acc): ?>
+                            <option value="<?= e($acc['ACC_ID']) ?>">
+                                <?= e($acc['ACC_NAME']) ?> (<?= e($acc['ACC_TAG']) ?>)
+                            </option>
+                        <?php endforeach; ?>
+                    </datalist>
+
+                    <datalist id="tag-options">
+                        <?php foreach ($tags as $tag): ?>
+                            <option value="<?= e($tag['TAG_ID']) ?>">
+                                <?= e($tag['TAG_NAME']) ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </datalist>
+
                 </form>
             <?php else: ?>
                 <div class="meta">
