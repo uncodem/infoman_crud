@@ -78,7 +78,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if (!record_exists($pdo, 'TICKET', 'TK_ID', $ticket_id)) {
                     $errors[] = "Cannot update: Ticket {$ticket_id} does not exist";
                 } else {
-                    $stmt = $pdo->prepare("UPDATE TICKET SET TK_DESC = ?, TAG_ID = ?, ACC_ID = ?, WHERE TK_ID = ?");
+                    $stmt = $pdo->prepare("UPDATE TICKET SET TK_DESC = ?, TAG_ID = ?, ACC_ID = ? WHERE TK_ID = ?");
                     $stmt->execute([$desc, $tagId, $accId, $ticket_id]);
                     header("Location: ticket.php?id=" . $ticket_id);
                     exit;
@@ -194,6 +194,7 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
             </div>
 
             <form method="POST" class="actions">
+                <a class="btn btn-secondary" href="ticket.php?id=<?= (int)$ticket_id ?>&edit_ticket=1">Edit</a>
                 <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
                     <button type="submit" name="action" value="reopen" class="btn-secondary">Reopen Ticket</button>
                 <?php else: ?>
@@ -203,18 +204,44 @@ $tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchA
         </div>
 
         <div class="card">
-            <div class="meta">
-                <?php if ($ticket['ACC_NAME'] !== null): ?>
-                    Opened by <strong><?= e($ticket['ACC_NAME']) ?></strong> (<?= e($ticket['ACC_TAG']) ?>)
-                <?php else: ?>
-                    Opened by <em>[Deleted Account]</em>
-                <?php endif; ?>
-                on <?= e($ticket['TK_CREATE_DATE']) ?>
-                <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
-                    &middot; Resolved on <?= e($ticket['TK_RESOLVE_DATE']) ?>
-                <?php endif; ?>
-            </div>
-            <p class="ticket-desc"><?= nl2br(e($ticket['TK_DESC'])) ?></p>
+            <?php if ($editTicket): ?>
+                <form method="POST" novalidate>
+                    <input type="hidden" name="action" value="edit_ticket"/>
+                    <div class="form-grid" style="margin-bottom: 0.85rem;">
+                        <label>
+                            Account (ACC_ID — leave blank for NULL)
+                            <input type="text" name="acc_id" list="account-options" class="mono"
+                                value="<?= e($_POST['acc_id'] ?? ($ticket['ACC_ID'] ?? '')) ?>"/>
+                        </label>
+                        <label>
+                            Tag (TAG_ID)
+                            <input type="text" name="tag_id" list="tag-options"
+                                value="<?= e($_POST['tag_id'] ?? (string)$ticket['TAG_ID']) ?>"/>
+                        </label>
+                    </div>
+                    <label style="margin-bottom: 0.85rem;">
+                        Description (TK_DESC)
+                        <textarea name="tk_desc" rows="4"><?= e($_POST['tk_desc'] ?? $ticket['TK_DESC']) ?></textarea>
+                    </label>
+                    <div class="actions">
+                        <button type="submit">Save Changes</button>
+                        <a class="btn btn-secondary" href="ticket.php?id=<?= (int)$ticket_id ?>">Cancel</a>
+                    </div>
+                </form>
+            <?php else: ?>
+                <div class="meta">
+                    <?php if ($ticket['ACC_NAME'] !== null): ?>
+                        Opened by <strong><?= e($ticket['ACC_NAME']) ?></strong> (<?= e($ticket['ACC_TAG']) ?>)
+                    <?php else: ?>
+                        Opened by <em>[Deleted Account]</em>
+                    <?php endif; ?>
+                    on <?= e($ticket['TK_CREATE_DATE']) ?>
+                    <?php if ($ticket['TK_RESOLVE_DATE'] !== null): ?>
+                        &middot; Resolved on <?= e($ticket['TK_RESOLVE_DATE']) ?>
+                    <?php endif; ?>
+                </div>
+                <p class="ticket-desc"><?= nl2br(e($ticket['TK_DESC'])) ?></p>
+            <?php endif; ?>
         </div>
 
         <h2>Replies (<?= count($messages) ?>)</h2>
