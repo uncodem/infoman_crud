@@ -17,7 +17,7 @@ $errors = [];
 
 $editingTag = $_GET["editingTag"] ?? null;
 if ($editingTag) {
-    validate_int("TAG_ID", $editingTag, $errors);
+    $editingTag = validate_int("TAG_ID", $editingTag, $errors);
     if (!empty($errors)) $editingTag = null;
     else {
         if (!record_exists($pdo, "TAGS", "TAG_ID", $editingTag)) {
