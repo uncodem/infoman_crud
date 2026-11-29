@@ -113,7 +113,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
         <h1>Accounts</h1>
 
-        <details class="card">
+        <details class="card" <?= ($action === 'create_account' && !empty($errors)) ? 'open' : '' ?> >
             <summary style="cursor: pointer; font-weight: 700;">+ New Account</summary>
             <form method="POST" novalidate style="margin-top: 1rem;">
                 <input type="hidden" name="action" value="create_account"/>
@@ -121,31 +121,31 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <label>
                         Account ID (UUID)
                         <input type="text" name="acc_id" class="mono"
-                            value="<?= e($formAction === 'create_account' ? ($_POST['acc_id'] ?? '') : '') ?>"
+                            value="<?= e($action === 'create_account' ? ($_POST['acc_id'] ?? '') : '') ?>"
                             placeholder="e.g. 11111111-2222-3333-4444-555555555555"/>
                     </label>
                     <label>
                         Name (ACC_NAME)
                         <input type="text" name="acc_name"
-                            value="<?= e($formAction === 'create_account' ? ($_POST['acc_name'] ?? '') : '') ?>"
+                            value="<?= e($action === 'create_account' ? ($_POST['acc_name'] ?? '') : '') ?>"
                             placeholder="Max 32 chars"/>
                     </label>
                     <label>
                         Tag (PLAYER / ADMIN)
                         <input type="text" name="acc_tag" list="acc-tag-options"
-                            value="<?= e($formAction === 'create_account' ? ($_POST['acc_tag'] ?? '') : '') ?>"
+                            value="<?= e($action === 'create_account' ? ($_POST['acc_tag'] ?? '') : '') ?>"
                             placeholder="PLAYER or ADMIN"/>
                     </label>
                     <label>
                         Permission Level
-                        <input type="text" name="perm_level" list="perm-options" list="perm-levels"
-                            value="<?= e($formAction === 'create_account' ? ($_POST['perm_level'] ?? '') : '') ?>"
+                        <input type="text" name="perm_level" list="perm-levels"
+                            value="<?= e($action === 'create_account' ? ($_POST['perm_level'] ?? '') : '') ?>"
                             placeholder="0, 1, or 2"/>
                     </label>
                     <label>
                         Ban Period (optional)
                         <input type="text" name="acc_ban_period"
-                            value="<?= e($formAction === 'create_account' ? ($_POST['acc_ban_period'] ?? '') : '') ?>"
+                            value="<?= e($action === 'create_account' ? ($_POST['acc_ban_period'] ?? '') : '') ?>"
                             placeholder="YYYY-MM-DD HH:MM:SS"/>
                     </label>
                 </div>
@@ -188,7 +188,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                 value="<?= e($action === 'edit_account' ? ($_POST['acc_tag'] ?? '') : $account['ACC_TAG']) ?>"/>
                         </td>
                         <td>
-                            <input type="text" name="perm_level" list="perm-options" style="width: 5rem;" form="edit-account"
+                            <input type="text" name="perm_level" list="perm-levels" style="width: 5rem;" form="edit-account"
                                 value="<?= e($action === 'edit_account' ? ($_POST['perm_level'] ?? '') : (string)$account['PERM_LEVEL']) ?>"/>
                         </td>
                         <td>
