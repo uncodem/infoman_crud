@@ -24,7 +24,7 @@ $accounts = [];
 $perms = [];
 
 try {
-    $accounts = $pdo->query("SELECT * FROM ACCOUNTS")->fetchAll();
+    $accounts = $pdo->query("SELECT * FROM ACCOUNTS ORDER BY ACC_NAME")->fetchAll();
     $perms = $pdo->query("SELECT PERM_LEVEL FROM PERMISSION")->fetchAll();
 } catch (PDOException $e) {
     $errors[] = format_pdo_error($e);
@@ -176,7 +176,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <tr>
                     <?php if ($account['ACC_ID'] === $editAccount): ?>
                         <td>
-                            <input type="text" name="acc_id" class="mono" style="width: 100%;" form="edit-account"
+                            <input type="text" name="acc_id" class="mono" style="width: 100%;" form="edit-account" list="account-options"
                                 value="<?= e($action === 'edit_account' ? ($_POST['acc_id'] ?? '') : $account['ACC_ID']) ?>"/>
                         </td>
                         <td>
