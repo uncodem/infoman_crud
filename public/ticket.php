@@ -7,6 +7,8 @@ $pdo = get_db_connection(true);
 
 $ticket_id = filter_input(INPUT_GET, "id", FILTER_VALIDATE_INT);
 
+$errors = [];
+
 if (!$ticket_id) {
     http_response_code(404);
     exit("Invalid ticket id.");
@@ -20,7 +22,20 @@ if (!record_exists($pdo, "TICKET", "TK_ID", $ticket_id)) {
 $editTicket = isset($_GET['edit_ticket']) && $_GET['edit_ticket'] === '1';
 $editMsgId = filter_input(INPUT_GET, 'edit_msg', FILTER_VALIDATE_INT) ?: null;
 
-$errors = [];
+
+if ($editMsgId !== null) {
+    try {
+        $stmt = $pdo->prepare("SELECT 1 FROM CHAT_MESSAGE WHERE CHAT_MSG_ID = ? AND TK_ID = ? LIMIT 1");
+        $stmt->execute([$editMsgId, $ticket_id]);
+
+        if ($stmt->fetchColumn() === false)  {
+            $errors[] = "Reply with id {$editMsgId} does not exist on ticket {$ticket_id}";
+        }
+
+    } catch (PDOException $e) {
+        $errors[] = format_pdo_error($e);
+    }
+}
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $action = $_POST['action'] ?? '';
