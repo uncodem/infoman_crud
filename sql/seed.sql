@@ -5,13 +5,13 @@ INSERT INTO PERMISSION (PERM_LEVEL, PERM_TICKET, PERM_BAN, PERM_KICK) VALUES
 (1, FALSE, TRUE, TRUE),
 (2, TRUE, TRUE, TRUE);
 
-INSERT INTO TAGS (TAG_ID, TAG_NAME, TAG_DESC) VALUES
+INSERT INTO TAG (TAG_ID, TAG_NAME, TAG_DESC) VALUES
 (1, 'ACCOUNTS', 'Use this tag for any account related issues (E.g. Recovery, Forgotten Password, etc.)'),
 (2, 'FINANCE', 'Use this tag for any finance related issues (E.g. Refunds, transaction failures, etc.)'),
 (3, 'BUGS', 'Use this tag for any gameplay exploits and unintended behavior.'),
 (4, 'MODERATION', 'Use this tag for account moderation purposes (E.g. Ban appeals, Cheater Reports).');
 
-INSERT INTO ACCOUNTS (ACC_ID, ACC_NAME, ACC_BAN_PERIOD, ACC_TAG, PERM_LEVEL) VALUES
+INSERT INTO ACCOUNT (ACC_ID, ACC_NAME, ACC_BAN_PERIOD, ACC_TAG, PERM_LEVEL) VALUES
 ('0e41610b-13fe-4242-aa79-12f3f6a2d669', 'Anaoa', NULL, 'PLAYER', 0),
 ('66018e49-74ef-4b7a-bc69-ea08715eb483', 'Javariced', NULL, 'ADMIN', 1),
 ('a3807585-0799-43fa-bc0e-90b24ed5c755', 'Quantavious Dinglius', '2026-10-31 00:00:00', 'PLAYER', 0),
