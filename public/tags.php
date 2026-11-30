@@ -126,7 +126,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                     <input 
                         type="text" 
                         name="tag_name" 
-                        maxlength="15" 
                         placeholder="e.g. GLITCHES"
                         value="<?= e($postAction === 'create_tag' ? ($_POST['tag_name'] ?? '') : '') ?>"
                     />
