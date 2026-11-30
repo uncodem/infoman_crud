@@ -111,11 +111,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
     </head>
     <body>
         <?php require __DIR__ . "/../include/navbar.php"; ?>
+        <?php foreach ($errors as $e): ?>
+            <div class="alert alert-error"><?= e($e) ?></div>
+        <?php endforeach; ?>
 
-        <h1>Ticket Tags</h1>
+        <h1>Tags</h1>
 
-        <details class="card">
-            <summary>Create New Tag</summary>
+        <details class="card" <?= $postAction === 'create' && empty($errors) ? 'open' : ''?> >
+            <summary style="cursor: pointer; font-weight: 700;">+ Create New Tag</summary>
             <form method="POST">
                 <input type="hidden" name="action" value="create_tag">
                 <label>
@@ -125,7 +128,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         name="tag_name" 
                         maxlength="15" 
                         placeholder="e.g. GLITCHES"
-                    >
+                    />
                 </label>
                 <label>
                     Description
@@ -157,7 +160,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php foreach ($tags as $tag): ?>
                 <tr>
                     <?php // When 'Edit' is clicked, it will change the respective row to have every input be editable ?>
-                    <?php if ($tag['TAG_ID'] === $editingTagID): ?>
+                    <?php if ((int)$tag['TAG_ID'] === $editingTagID): ?>
                         <td>
                             <input type="text" name="tag_id" class="mono" style="width: 100%;" form="edit-tag"
                                 value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_id'] ?? '') : $tag['TAG_ID']) ?>"/>
@@ -177,13 +180,13 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                             </div>
                         </td>
                     <?php else: ?>
-                        <td><?= $tag['TAG_ID'] ?></td>
-                        <td><?= $tag['TAG_NAME'] ?></td>
-                        <td><?= $tag['TAG_DESC'] ?></td>
+                        <td><?= (int)$tag['TAG_ID'] ?></td>
+                        <td><?= e(trim($tag['TAG_NAME'])) ?></td>
+                        <td><?= e(trim($tag['TAG_DESC'])) ?></td>
                         <td>
                             <div class="actions">
                                 <!-- Edit button -->
-                                <a class="btn btn-secondary" href="tags.php?editingTagID=<?= e($tag['TAG_ID']) ?>">Edit</a>
+                                <a class="btn btn-secondary" href="tags.php?editingTagID=<?= (int)$tag['TAG_ID'] ?>">Edit</a>
 
                                 <!-- Delete button -->
                                 <form method="POST" onsubmit="return confirm('Are you sure you want to delete this tag?');">
