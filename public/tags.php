@@ -34,15 +34,15 @@ $postAction = $_POST["action"] ?? "";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     try {
         if($postAction === "create_tag") {
-            $tag_name = $_POST["tag_name"];
-            $tag_desc = $_POST["tag_desc"];
+            $tagName = $_POST["tag_name"];
+            $tagDesc = $_POST["tag_desc"];
 
-            if ($tag_desc !== null) {
-                validate_length('TK_DESC', $tag_desc, 4000, $errors);
+            if ($tagDesc !== null) {
+                validate_length('TK_DESC', $tagDesc, 4000, $errors);
             }
 
             $stmt = $pdo->prepare("INSERT INTO TAGS (TAG_NAME, TAG_DESC) VALUES (?, ?)");
-            $stmt->execute([$tag_name, $tag_desc]);
+            $stmt->execute([$tagName, $tagDesc]);
 
             flash("Tag #" . $pdo->lastInsertId() . " created.");
 
@@ -52,20 +52,50 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         }
 
         elseif ($postAction === "delete_tag") {
-            $tag_id = $_POST["tag_id"];
+            $tagID = $_POST["tag_id"];
 
-            if (!record_exists($pdo, 'TICKET', 'TK_ID', $tag_id)) {
-                    $errors[] = "Cannot delete: Tag #{$tag_id} does not exist.";
+            if (!record_exists($pdo, 'TICKET', 'TK_ID', $tagID)) {
+                    $errors[] = "Cannot delete: Tag #{$tagID} does not exist.";
                 } else {
                     $stmt = $pdo->prepare("DELETE FROM TAGS WHERE TAG_ID = ?");
-                    $stmt->execute([$tag_id]);
+                    $stmt->execute([$tagID]);
 
-                    flash("Tag #{$tag_id} has been deleted.");
+                    flash("Tag #{$tagID} has been deleted.");
 
                     $resolveVar = $showResolved ? "?show_resolved=1" : '';
                     header("Location: tags.php" . $resolveVar);
                     exit;
                 }
+        }
+
+        elseif ($postAction === "edit_tag") {
+            $tagID = $_POST["tag_id"];
+            $tagName = $_POST["tag_name"];
+            $tagDesc = $_POST["tag_desc"];
+
+            $oldTagID = $editingTagID;
+
+            if (empty($errors)) {
+                if (!record_exists($pdo, 'TAGS', 'TAG_ID', $oldTagID)) {
+                    $errors[] = "Cannot update: Tag #{$oldTagID} does not exist.";
+                }
+                else {
+                    $stmt = $pdo->prepare(<<< SQL
+                        UPDATE TAGS
+                        SET TAG_ID = ?, TAG_NAME = ?, TAG_DESC = ?
+                        WHERE TAG_ID = ?
+                    SQL);
+                    $stmt->execute([$tagID, $tagName, $tagDesc, $oldTagID]);
+
+                    flash("Tag updated.");
+
+                    $resolveVar = $showResolved ? "?show_resolved=1" : '';
+                    header("Location: tags.php" . $resolveVar);
+                    exit;
+                }
+            }
+
+            $editingTagID = $oldTagID;
         }
     }
     catch (PDOException $e) {
