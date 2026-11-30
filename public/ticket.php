@@ -164,8 +164,8 @@ $stmt = $pdo->prepare(<<<SQL
         a.ACC_NAME,
         a.ACC_TAG
     FROM TICKET t
-    JOIN TAGS tg ON t.TAG_ID = tg.TAG_ID
-    LEFT JOIN ACCOUNTS a ON t.ACC_ID = a.ACC_ID
+    JOIN TAG tg ON t.TAG_ID = tg.TAG_ID
+    LEFT JOIN ACCOUNT a ON t.ACC_ID = a.ACC_ID
     WHERE t.TK_ID = ?
 SQL);
 
@@ -186,7 +186,7 @@ $msgStmt = $pdo->prepare(<<<SQL
         a.ACC_NAME,
         a.ACC_TAG
     FROM CHAT_MESSAGE c 
-    LEFT JOIN ACCOUNTS a ON c.ACC_ID = a.ACC_ID
+    LEFT JOIN ACCOUNT a ON c.ACC_ID = a.ACC_ID
     WHERE c.TK_ID = ?
     ORDER BY c.CHAT_TIMESTAMP ASC, c.CHAT_MSG_ID ASC
 SQL);
@@ -194,8 +194,8 @@ SQL);
 $msgStmt->execute([$ticket_id]);
 $messages = $msgStmt->fetchAll();
 
-$accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNTS ORDER BY ACC_TAG, ACC_NAME")->fetchAll();
-$tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAGS ORDER BY TAG_ID")->fetchAll();
+$accounts = $pdo->query("SELECT ACC_ID, ACC_NAME, ACC_TAG FROM ACCOUNT ORDER BY ACC_TAG, ACC_NAME")->fetchAll();
+$tags = $pdo->query("SELECT TAG_ID, TAG_NAME FROM TAG ORDER BY TAG_ID")->fetchAll();
 
 ?>
 

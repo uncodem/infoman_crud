@@ -13,7 +13,7 @@ if ($editAccountID) {
     $editAccountID = validate_uuid("ACC_ID", $editAccountID, $errors);
     if (!empty($errors)) $editAccountID = null;
     else {
-        if (!record_exists($pdo, "ACCOUNTS", "ACC_ID", $editAccountID)) {
+        if (!record_exists($pdo, "ACCOUNT", "ACC_ID", $editAccountID)) {
             $errors[] = "Account with ID {$editAccountID} does not exist.";
             $editAccountID = null;
         }
@@ -24,7 +24,7 @@ $accounts = [];
 $perms = [];
 
 try {
-    $accounts = $pdo->query("SELECT * FROM ACCOUNTS ORDER BY ACC_NAME")->fetchAll();
+    $accounts = $pdo->query("SELECT * FROM ACCOUNT ORDER BY ACC_NAME")->fetchAll();
     $perms = $pdo->query("SELECT PERM_LEVEL FROM PERMISSION")->fetchAll();
 } catch (PDOException $e) {
     $errors[] = format_pdo_error($e);
@@ -46,7 +46,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
             if (empty($errors)) {
                 $stmt = $pdo->prepare(<<<SQL
-                    INSERT INTO ACCOUNTS (ACC_ID, ACC_NAME, ACC_BAN_PERIOD, ACC_TAG, PERM_LEVEL)
+                    INSERT INTO ACCOUNT (ACC_ID, ACC_NAME, ACC_BAN_PERIOD, ACC_TAG, PERM_LEVEL)
                     VALUES (?, ?, ?, ?, ?)
                 SQL);
                 $stmt->execute([$accId, $accName, $banPeriod, $accTag, $permLevel]);
@@ -69,11 +69,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $banPeriod = validate_datetime('ACC_BAN_PERIOD', $_POST['acc_ban_period'] ?? '', $errors, false);
 
             if (empty($errors)) {
-                if (!record_exists($pdo, 'ACCOUNTS', 'ACC_ID', $oldAccId)) {
+                if (!record_exists($pdo, 'ACCOUNT', 'ACC_ID', $oldAccId)) {
                     $errors[] = "Cannot update: Account {$oldAccId} does not exist.";
                 } else {
                     $stmt = $pdo->prepare(<<<SQL
-                        UPDATE ACCOUNTS
+                        UPDATE ACCOUNT
                         SET ACC_ID = ?, ACC_NAME = ?, ACC_BAN_PERIOD = ?, ACC_TAG = ?, PERM_LEVEL = ?
                         WHERE ACC_ID = ?
                     SQL);
@@ -88,14 +88,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         } else if ($action === 'delete_account') {
             $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
             if ($accId !== null && empty($errors)) {
-                $nameStmt = $pdo->prepare("SELECT ACC_NAME FROM ACCOUNTS WHERE ACC_ID = ?");
+                $nameStmt = $pdo->prepare("SELECT ACC_NAME FROM ACCOUNT WHERE ACC_ID = ?");
                 $nameStmt->execute([$accId]);
                 $accName = $nameStmt->fetchColumn();
 
                 if ($accName === false) {
                     $errors[] = "Cannot delete: Account {$accId} does not exist.";
                 } else {
-                    $stmt = $pdo->prepare("DELETE FROM ACCOUNTS WHERE ACC_ID = ?");
+                    $stmt = $pdo->prepare("DELETE FROM ACCOUNT WHERE ACC_ID = ?");
                     $stmt->execute([$accId]);
 
                     flash("Account {$accName} deleted.");

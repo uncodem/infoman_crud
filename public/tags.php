@@ -13,7 +13,7 @@ if ($editingTagID) {
     $editingTagID = validate_int("TAG_ID", $editingTagID, $errors);
     if (!empty($errors)) $editingTagID = null;
     else {
-        if (!record_exists($pdo, "TAGS", "TAG_ID", $editingTagID)) {
+        if (!record_exists($pdo, "TAG", "TAG_ID", $editingTagID)) {
             $errors[] = "Tag with ID {$editingTagID} does not exist.";
             $editingTagID = null;
         }
@@ -22,7 +22,7 @@ if ($editingTagID) {
 
 $tags = [];
 try {
-    $tags = $pdo->query("SELECT * FROM TAGS ORDER BY TAG_ID")->fetchAll();
+    $tags = $pdo->query("SELECT * FROM TAG ORDER BY TAG_ID")->fetchAll();
 } catch (PDOException $e) {
     $errors[] = format_pdo_error($e);
 }
@@ -40,7 +40,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($tagDesc !== null) validate_length("TAG_DESC", $tagDesc, 500, $errors);
 
             if (empty($errors)) {
-                $stmt = $pdo->prepare("INSERT INTO TAGS (TAG_NAME, TAG_DESC) VALUES (?, ?)");
+                $stmt = $pdo->prepare("INSERT INTO TAG (TAG_NAME, TAG_DESC) VALUES (?, ?)");
                 $stmt->execute([$tagName, $tagDesc]);
 
                 flash("Tag #" . $pdo->lastInsertId() . " created.");
@@ -52,10 +52,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         elseif ($postAction === "delete_tag") {
             $tagID = validate_int("TAG_ID", $_POST["tag_id"] ?? '', $errors, 1);
             if (empty($errors)) {
-                if (!record_exists($pdo, 'TAGS', 'TAG_ID', $tagID)) {
+                if (!record_exists($pdo, 'TAG', 'TAG_ID', $tagID)) {
                     $errors[] = "Cannot delete: Tag #{$tagID} does not exist.";
                 } else {
-                    $stmt = $pdo->prepare("DELETE FROM TAGS WHERE TAG_ID = ?");
+                    $stmt = $pdo->prepare("DELETE FROM TAG WHERE TAG_ID = ?");
                     $stmt->execute([$tagID]);
 
                     flash("Tag #{$tagID} has been deleted.");
@@ -77,12 +77,12 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             if ($tagDesc !== null) validate_length("TAG_DESC", $tagDesc, 500, $errors);
 
             if (empty($errors)) {
-                if (!record_exists($pdo, 'TAGS', 'TAG_ID', $oldTagID)) {
+                if (!record_exists($pdo, 'TAG', 'TAG_ID', $oldTagID)) {
                     $errors[] = "Cannot update: Tag #{$oldTagID} does not exist.";
                 } else {
                     $editingTagID = $oldTagID;
                     $stmt = $pdo->prepare(<<< SQL
-                        UPDATE TAGS
+                        UPDATE TAG
                         SET TAG_ID = ?, TAG_NAME = ?, TAG_DESC = ?
                         WHERE TAG_ID = ?
                     SQL);
