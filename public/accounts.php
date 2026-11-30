@@ -10,7 +10,7 @@ $editAccountID = $_GET["editAccID"] ?? null;
 $errors = [];
 
 if ($editAccountID) {
-    validate_uuid("ACC_ID", $editAccountID, $errors);
+    $editAccountID = validate_uuid("ACC_ID", $editAccountID, $errors);
     if (!empty($errors)) $editAccountID = null;
     else {
         if (!record_exists($pdo, "ACCOUNTS", "ACC_ID", $editAccountID)) {
