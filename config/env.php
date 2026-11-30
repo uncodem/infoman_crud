@@ -12,6 +12,6 @@ $local = file_exists($localFile) ? require $localFile : [];
 
 foreach ($defaults as $key => $value) {
     $val = $local[$key] ?? (getenv($key) ?: $value);
-    putenv('$key=$val');
+    putenv("$key=$val");
 }
 

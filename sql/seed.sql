@@ -18,11 +18,6 @@ INSERT INTO ACCOUNTS (ACC_ID, ACC_NAME, ACC_BAN_PERIOD, ACC_TAG, PERM_LEVEL) VAL
 ('73161fc5-008d-40b4-892e-ac1dd65d82ae', 'Cadio', NULL, 'ADMIN', 2),
 ('fbcf9c23-1ee9-4fba-b8a4-1de6412cf55c', 'fe1ik', NULL, 'PLAYER', 0);
 
-INSERT INTO PLAYER (PLAYER_ID, PLAYER_NAME, PLAYER_REGION, ACC_ID) VALUES
-(1, 'CabbageUwUBoy', 'ASIA', 'a3807585-0799-43fa-bc0e-90b24ed5c755'),
-(2, 'imapyromain', 'OCEANIA', '0e41610b-13fe-4242-aa79-12f3f6a2d669'),
-(3, 'Noobmaster69', 'EUROPE', 'fbcf9c23-1ee9-4fba-b8a4-1de6412cf55c');
-
 INSERT INTO TICKET (TK_ID, TK_DESC, TK_CREATE_DATE, TK_RESOLVE_DATE, TAG_ID, ACC_ID) VALUES
 (1, 'Ban Appeal. I promise I will be a good boy.', '2026-09-15 09:37:00', '2026-09-15 09:50:00', 4, 'a3807585-0799-43fa-bc0e-90b24ed5c755'),
 (2, 'I tried to cancel my subscription but the website keeps crashing whenever I am about to click the button.', '2026-09-15 18:52:00', NULL, 3, '0e41610b-13fe-4242-aa79-12f3f6a2d669'),

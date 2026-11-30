@@ -9,5 +9,8 @@
     - Made TAGS' TAG_NAME UNIQUE
     - Made PERMISSION's PERM_LEVEL UNSIGNGED
 
+2026-11-30
+    - Changed schema to remove PLAYER table.
+
 Planned:
     - Change TAG_ID type from INT to some other int
