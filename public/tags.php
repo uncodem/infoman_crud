@@ -22,7 +22,7 @@ if ($editingTagID) {
 
 $tags = [];
 try {
-    $tags = $pdo->query("SELECT * FROM TAGS")->fetchAll();
+    $tags = $pdo->query("SELECT * FROM TAGS ORDER BY TAG_ID")->fetchAll();
 } catch (PDOException $e) {
     $errors[] = format_pdo_error($e);
 }
