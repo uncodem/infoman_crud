@@ -5,11 +5,6 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
-$sqlEverything = "SELECT * FROM TAGS";
-
-$tags = [];
-$tags = $pdo->query($sqlEverything)->fetchAll();
-
 $errors = [];
 
 // Stores the ID of the tag the user is editing
@@ -23,6 +18,13 @@ if ($editingTagID) {
             $editingTagID = null;
         }
     }
+}
+
+$tags = [];
+try {
+    $tags = $pdo->query("SELECT * FROM TAGS")->fetchAll();
+} catch (PDOException $e) {
+    $errors[] = format_pdo_error($e);
 }
 
 $postAction = $_POST["action"] ?? "";
