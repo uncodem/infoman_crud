@@ -117,7 +117,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
         <h1>Tags</h1>
 
-        <details class="card" <?= $postAction === 'create' && empty($errors) ? 'open' : ''?> >
+        <details class="card" <?= $postAction === 'create_tag' && !empty($errors) ? 'open' : ''?> >
             <summary style="cursor: pointer; font-weight: 700;">+ Create New Tag</summary>
             <form method="POST">
                 <input type="hidden" name="action" value="create_tag">
@@ -128,13 +128,14 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         name="tag_name" 
                         maxlength="15" 
                         placeholder="e.g. GLITCHES"
+                        value="<?= e($postAction === 'create_tag' ? ($_POST['tag_name'] ?? '') : '') ?>"
                     />
                 </label>
                 <label>
                     Description
                     <textarea 
                         name="tag_desc" 
-                        placeholder="Describe your tag in 1-2 sentences..."></textarea>
+                        placeholder="Describe your tag in 1-2 sentences..."><?= e($postAction === 'create_tag' ? ($_POST['tag_desc'] ?? '') : '') ?></textarea>
                 </label>
 
                 <input type="submit" value="Create Tag">
