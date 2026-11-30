@@ -35,9 +35,9 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         if($postAction === "create_tag") {
             $tagName = validate_required("TAG_NAME", $_POST["tag_name"] ?? '', $errors);
             $tagDesc = validate_required("TAG_DESC", $_POST["tag_desc"] ?? '', $errors);
-            if ($tagDesc !== null) {
-                validate_length('TAG_DESC', $tagDesc, 500, $errors);
-            }
+
+            if ($tagName !== null) validate_length("TAG_NAME", $tagName, 15, $errors);
+            if ($tagDesc !== null) validate_length("TAG_DESC", $tagDesc, 500, $errors);
 
             if (empty($errors)) {
                 $stmt = $pdo->prepare("INSERT INTO TAGS (TAG_NAME, TAG_DESC) VALUES (?, ?)");
@@ -80,6 +80,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 if (!record_exists($pdo, 'TAGS', 'TAG_ID', $oldTagID)) {
                     $errors[] = "Cannot update: Tag #{$oldTagID} does not exist.";
                 } else {
+                    $editingTagID = $oldTagID;
                     $stmt = $pdo->prepare(<<< SQL
                         UPDATE TAGS
                         SET TAG_ID = ?, TAG_NAME = ?, TAG_DESC = ?
@@ -94,7 +95,6 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                 }
             }
 
-            $editingTagID = $oldTagID;
         }
     } catch (PDOException $e) {
         $errors[] = format_pdo_error($e);
@@ -138,7 +138,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         placeholder="Describe your tag in 1-2 sentences..."><?= e($postAction === 'create_tag' ? ($_POST['tag_desc'] ?? '') : '') ?></textarea>
                 </label>
 
-                <input type="submit" value="Create Tag">
+                <button type="submit">Create Tag</button>
             </form>
         </details>
 
@@ -152,54 +152,58 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
         
         <!-- Display all existing tags as a table -->
         <table>
-            <tr>
-                <th>ID</th>
-                <th>Name</th>
-                <th>Description</th>
-                <th>Actions</th>
-            </tr>
-            <?php foreach ($tags as $tag): ?>
+            <thead>
                 <tr>
-                    <?php // When 'Edit' is clicked, it will change the respective row to have every input be editable ?>
-                    <?php if ((int)$tag['TAG_ID'] === $editingTagID): ?>
-                        <td>
-                            <input type="text" name="tag_id" class="mono" style="width: 100%;" form="edit-tag"
-                                value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_id'] ?? '') : $tag['TAG_ID']) ?>"/>
-                        </td>
-                        <td>
-                            <input type="text" name="tag_name" style="width: 100%;" form="edit-tag"
-                                value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_name'] ?? '') : $tag['TAG_NAME']) ?>"/>
-                        </td>
-                        <td>
-                            <input type="text" name="tag_desc" style="width: 100%;" form="edit-tag"
-                                value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_desc'] ?? '') : $tag['TAG_DESC']) ?>"/>
-                        </td>
-                        <td>
-                            <div class="actions">
-                                <button type="submit" form="edit-tag">Save</button>
-                                <a class="btn btn-secondary" href="tags.php">Cancel</a>
-                            </div>
-                        </td>
-                    <?php else: ?>
-                        <td><?= (int)$tag['TAG_ID'] ?></td>
-                        <td><?= e(trim($tag['TAG_NAME'])) ?></td>
-                        <td><?= e(trim($tag['TAG_DESC'])) ?></td>
-                        <td>
-                            <div class="actions">
-                                <!-- Edit button -->
-                                <a class="btn btn-secondary" href="tags.php?editingTagID=<?= (int)$tag['TAG_ID'] ?>">Edit</a>
-
-                                <!-- Delete button -->
-                                <form method="POST" onsubmit="return confirm('Are you sure you want to delete this tag?');">
-                                    <input type="hidden" name="action" value="delete_tag"/>
-                                    <input type="hidden" name="tag_id" value="<?= (int)$tag['TAG_ID']?>"/>
-                                    <button type="submit" class="btn-danger">Delete</button>
-                                </form>
-                            </div>
-                        </td>
-                    <?php endif; ?>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Description</th>
+                    <th>Actions</th>
                 </tr>
-            <?php endforeach; ?>
+            </thead>
+            <tbody>
+                <?php foreach ($tags as $tag): ?>
+                    <tr>
+                        <?php // When 'Edit' is clicked, it will change the respective row to have every input be editable ?>
+                        <?php if ((int)$tag['TAG_ID'] === $editingTagID): ?>
+                            <td>
+                                <input type="text" name="tag_id" class="mono" style="width: 100%;" form="edit-tag"
+                                    value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_id'] ?? '') : $tag['TAG_ID']) ?>"/>
+                            </td>
+                            <td>
+                                <input type="text" name="tag_name" style="width: 100%;" form="edit-tag"
+                                    value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_name'] ?? '') : $tag['TAG_NAME']) ?>"/>
+                            </td>
+                            <td>
+                                <input type="text" name="tag_desc" style="width: 100%;" form="edit-tag"
+                                    value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_desc'] ?? '') : $tag['TAG_DESC']) ?>"/>
+                            </td>
+                            <td>
+                                <div class="actions">
+                                    <button type="submit" form="edit-tag">Save</button>
+                                    <a class="btn btn-secondary" href="tags.php">Cancel</a>
+                                </div>
+                            </td>
+                        <?php else: ?>
+                            <td><?= (int)$tag['TAG_ID'] ?></td>
+                            <td><?= e(trim($tag['TAG_NAME'])) ?></td>
+                            <td><?= e(trim($tag['TAG_DESC'])) ?></td>
+                            <td>
+                                <div class="actions">
+                                    <!-- Edit button -->
+                                    <a class="btn btn-secondary" href="tags.php?editingTagID=<?= (int)$tag['TAG_ID'] ?>">Edit</a>
+
+                                    <!-- Delete button -->
+                                    <form method="POST" onsubmit="return confirm('Are you sure you want to delete this tag?');">
+                                        <input type="hidden" name="action" value="delete_tag"/>
+                                        <input type="hidden" name="tag_id" value="<?= (int)$tag['TAG_ID']?>"/>
+                                        <button type="submit" class="btn-danger">Delete</button>
+                                    </form>
+                                </div>
+                            </td>
+                        <?php endif; ?>
+                    </tr>
+                <?php endforeach; ?>
+            </tbody>
         </table>
     </body>
 </html>
