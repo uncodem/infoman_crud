@@ -42,7 +42,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     try {
         if ($action === 'resolve') {
-            $update = $pdo->prepare("UPDATE TICKET SET TK_RESOLVE_DATE = NOW() WHERE TK_ID = ?");
+            $update = $pdo->prepare("UPDATE TICKET SET TK_RESOLVE_DATE = NOW() WHERE TK_ID = ? AND TK_RESOLVE_DATE IS NULL");
             $update->execute([$ticket_id]);
 
             flash("Ticket {$ticket_id} has been marked resolved.");

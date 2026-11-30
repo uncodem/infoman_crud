@@ -87,9 +87,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $editAccountID = $oldAccId;
         } else if ($action === 'delete_account') {
             $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
-            $accName = validate_required('ACC_NAME', $_POST['acc_name'] ?? '', $errors);
             if ($accId !== null && empty($errors)) {
-                if (!record_exists($pdo, 'ACCOUNTS', 'ACC_ID', $accId)) {
+                $nameStmt = $pdo->prepare("SELECT ACC_NAME FROM ACCOUNTS WHERE ACC_ID = ?");
+                $nameStmt->execute([$accId]);
+                $accName = $nameStmt->fetchColumn();
+
+                if ($accName === false) {
                     $errors[] = "Cannot delete: Account {$accId} does not exist.";
                 } else {
                     $stmt = $pdo->prepare("DELETE FROM ACCOUNTS WHERE ACC_ID = ?");
@@ -232,7 +235,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                                     <form method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
                                         <input type="hidden" name="action" value="delete_account"/>
                                         <input type="hidden" name="acc_id" value="<?= e($account['ACC_ID']) ?>"/>
-                                        <input type="hidden" name="acc_name" value="<?= e($account['ACC_NAME']) ?>"/>
                                         <button type="submit" class="btn-danger">&#x2716;</button>
                                     </form>
                                 </div>
