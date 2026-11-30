@@ -5,9 +5,6 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
-// Tells methods that use this variable that the request has been resolved
-$showResolved = isset($_GET['show_resolved']) && $_GET['show_resolved'] === '1';
-
 $sqlEverything = "SELECT * FROM TAGS";
 
 $tags = [];
@@ -34,27 +31,27 @@ $postAction = $_POST["action"] ?? "";
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     try {
         if($postAction === "create_tag") {
-            $tagName = $_POST["tag_name"];
-            $tagDesc = $_POST["tag_desc"];
+            $tagName = validate_required("TAG_NAME", $_POST["tag_name"] ?? '', $errors);
+            $tagDesc = validate_required("TAG_DESC", $_POST["tag_desc"] ?? '', $errors);
 
             if ($tagDesc !== null) {
-                validate_length('TK_DESC', $tagDesc, 4000, $errors);
+                validate_length('TAG_DESC', $tagDesc, 500, $errors);
             }
 
-            $stmt = $pdo->prepare("INSERT INTO TAGS (TAG_NAME, TAG_DESC) VALUES (?, ?)");
-            $stmt->execute([$tagName, $tagDesc]);
+            if (empty($errors)) {
+                $stmt = $pdo->prepare("INSERT INTO TAGS (TAG_NAME, TAG_DESC) VALUES (?, ?)");
+                $stmt->execute([$tagName, $tagDesc]);
 
-            flash("Tag #" . $pdo->lastInsertId() . " created.");
-
-            $resolveVar = $showResolved ? "?show_resolved=1" : ''; 
-            header("Location: tags.php" . $resolveVar);
-            exit;
+                flash("Tag #" . $pdo->lastInsertId() . " created.");
+                header("Location: tags.php");
+                exit;
+            }
         }
 
         elseif ($postAction === "delete_tag") {
             $tagID = $_POST["tag_id"];
 
-            if (!record_exists($pdo, 'TICKET', 'TK_ID', $tagID)) {
+            if (!record_exists($pdo, 'TAGS', 'TAG_ID', $tagID)) {
                     $errors[] = "Cannot delete: Tag #{$tagID} does not exist.";
                 } else {
                     $stmt = $pdo->prepare("DELETE FROM TAGS WHERE TAG_ID = ?");
@@ -62,8 +59,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     flash("Tag #{$tagID} has been deleted.");
 
-                    $resolveVar = $showResolved ? "?show_resolved=1" : '';
-                    header("Location: tags.php" . $resolveVar);
+                    header("Location: tags.php");
                     exit;
                 }
         }
@@ -89,8 +85,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
 
                     flash("Tag updated.");
 
-                    $resolveVar = $showResolved ? "?show_resolved=1" : '';
-                    header("Location: tags.php" . $resolveVar);
+                    header("Location: tags.php");
                     exit;
                 }
             }
