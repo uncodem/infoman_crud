@@ -5,7 +5,7 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
-// i dont really know what show_resolved is @Aiden
+// Tells methods that use this variable that the request has been resolved
 $showResolved = isset($_GET['show_resolved']) && $_GET['show_resolved'] === '1';
 
 $sqlEverything = "SELECT * FROM TAGS";
@@ -15,24 +15,25 @@ $tags = $pdo->query($sqlEverything)->fetchAll();
 
 $errors = [];
 
-$editingTag = $_GET["editingTag"] ?? null;
-if ($editingTag) {
-    $editingTag = validate_int("TAG_ID", $editingTag, $errors);
-    if (!empty($errors)) $editingTag = null;
+// Stores the ID of the tag the user is editing
+$editingTagID = $_GET["editingTagID"] ?? null;
+if ($editingTagID) {
+    $editingTagID = validate_int("TAG_ID", $editingTagID, $errors);
+    if (!empty($errors)) $editingTagID = null;
     else {
-        if (!record_exists($pdo, "TAGS", "TAG_ID", $editingTag)) {
-            $errors[] = "Tag with ID {$editingTag} does not exist.";
-            $editingTag = null;
+        if (!record_exists($pdo, "TAGS", "TAG_ID", $editingTagID)) {
+            $errors[] = "Tag with ID {$editingTagID} does not exist.";
+            $editingTagID = null;
         }
     }
 }
 
-$action = $_POST["action"] ?? "";
+$postAction = $_POST["action"] ?? "";
 
-// Checks if the user wants to create or delete a tag
+// Checks if the user wants to create, delete, or update (edit) a tag
 if ($_SERVER["REQUEST_METHOD"] === "POST") {
     try {
-        if($action === "create_tag") {
+        if($postAction === "create_tag") {
             $tag_name = $_POST["tag_name"];
             $tag_desc = $_POST["tag_desc"];
 
@@ -50,7 +51,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             exit;
         }
 
-        if ($action === "delete_tag") {
+        elseif ($postAction === "delete_tag") {
             $tag_id = $_POST["tag_id"];
 
             if (!record_exists($pdo, 'TICKET', 'TK_ID', $tag_id)) {
@@ -109,11 +110,11 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             </form>
         </details>
 
-        <?php // Input elements are inside the table once the user clicks 'Edit' ?>
-        <?php if ($editingTag): ?>
+        <?php // The input elements of this form are inside <table> tag once the user clicks 'Edit' ?>
+        <?php if ($editingTagID): ?>
             <form id="edit-tag" method="POST" novalidate>
                 <input type="hidden" name="action" value="edit_tag"/>
-                <input type="hidden" name="old_tag_id" value="<?= e(trim($editingTag))?>"/>
+                <input type="hidden" name="old_tag_id" value="<?= e(trim($editingTagID))?>"/>
             </form>
         <?php endif; ?>
         
@@ -128,18 +129,18 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <?php foreach ($tags as $tag): ?>
                 <tr>
                     <?php // When 'Edit' is clicked, it will change the respective row to have every input be editable ?>
-                    <?php if ($tag['TAG_ID'] === $editingTag): ?>
+                    <?php if ($tag['TAG_ID'] === $editingTagID): ?>
                         <td>
                             <input type="text" name="tag_id" class="mono" style="width: 100%;" form="edit-tag"
-                                value="<?= e($action === 'edit_tag' ? ($_POST['tag_id'] ?? '') : $tag['TAG_ID']) ?>"/>
+                                value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_id'] ?? '') : $tag['TAG_ID']) ?>"/>
                         </td>
                         <td>
                             <input type="text" name="tag_name" style="width: 100%;" form="edit-tag"
-                                value="<?= e($action === 'edit_tag' ? ($_POST['tag_name'] ?? '') : $tag['TAG_NAME']) ?>"/>
+                                value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_name'] ?? '') : $tag['TAG_NAME']) ?>"/>
                         </td>
                         <td>
                             <input type="text" name="tag_desc" style="width: 100%;" form="edit-tag"
-                                value="<?= e($action === 'edit_tag' ? ($_POST['tag_desc'] ?? '') : $tag['TAG_DESC']) ?>"/>
+                                value="<?= e($postAction === 'edit_tag' ? ($_POST['tag_desc'] ?? '') : $tag['TAG_DESC']) ?>"/>
                         </td>
                         <td>
                             <div class="actions">
@@ -153,7 +154,10 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
                         <td><?= $tag['TAG_DESC'] ?></td>
                         <td>
                             <div class="actions">
-                                <a class="btn btn-secondary" href="tags.php?editingTag=<?= e($tag['TAG_ID']) ?>">Edit</a>
+                                <!-- Edit button -->
+                                <a class="btn btn-secondary" href="tags.php?editingTagID=<?= e($tag['TAG_ID']) ?>">Edit</a>
+
+                                <!-- Delete button -->
                                 <form method="POST" onsubmit="return confirm('Are you sure you want to delete this tag?');">
                                     <input type="hidden" name="action" value="delete_tag"/>
                                     <input type="hidden" name="tag_id" value="<?= (int)$tag['TAG_ID']?>"/>

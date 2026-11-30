@@ -5,17 +5,17 @@ require_once __DIR__ . "/../include/validator.php";
 
 $pdo = get_db_connection(true);
 
-$editAccount = $_GET["editAcc"] ?? null;
+$editAccountID = $_GET["editAccID"] ?? null;
 
 $errors = [];
 
-if ($editAccount) {
-    validate_uuid("ACC_ID", $editAccount, $errors);
-    if (!empty($errors)) $editAccount = null;
+if ($editAccountID) {
+    validate_uuid("ACC_ID", $editAccountID, $errors);
+    if (!empty($errors)) $editAccountID = null;
     else {
-        if (!record_exists($pdo, "ACCOUNTS", "ACC_ID", $editAccount)) {
-            $errors[] = "Account with ID {$editAccount} does not exist.";
-            $editAccount = null;
+        if (!record_exists($pdo, "ACCOUNTS", "ACC_ID", $editAccountID)) {
+            $errors[] = "Account with ID {$editAccountID} does not exist.";
+            $editAccountID = null;
         }
     }
 }
@@ -84,7 +84,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     exit;
                 }
             }
-            $editAccount = $oldAccId;
+            $editAccountID = $oldAccId;
         } else if ($action === 'delete_account') {
             $accId = validate_uuid('ACC_ID', $_POST['acc_id'] ?? '', $errors);
             $accName = validate_required('ACC_NAME', $_POST['acc_name'] ?? '', $errors);
@@ -163,10 +163,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </details>
         
         <?php // Input elements are inside the table once the user clicks Edit ?>
-        <?php if ($editAccount): ?>
+        <?php if ($editAccountID): ?>
             <form id="edit-account" method="POST" novalidate>
                 <input type="hidden" name="action" value="edit_account"/>
-                <input type="hidden" name="old_acc_id" value="<?= e(trim($editAccount))?>"/>
+                <input type="hidden" name="old_acc_id" value="<?= e(trim($editAccountID))?>"/>
             </form>
         <?php endif; ?>
 
@@ -184,7 +184,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <tbody>
                 <?php foreach($accounts as $account): ?>
                     <tr>
-                    <?php if ($account['ACC_ID'] === $editAccount): ?>
+                    <?php if ($account['ACC_ID'] === $editAccountID): ?>
                         <td>
                             <input type="text" name="acc_id" class="mono" style="width: 100%;" form="edit-account" list="account-options"
                                 value="<?= e($action === 'edit_account' ? ($_POST['acc_id'] ?? '') : $account['ACC_ID']) ?>"/>
@@ -228,7 +228,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                             </td>
                             <td>
                                 <div class="actions">
-                                    <a class="btn btn-secondary" href="accounts.php?editAcc=<?= e($account['ACC_ID']) ?>">Edit</a>
+                                    <a class="btn btn-secondary" href="accounts.php?editAccID=<?= e($account['ACC_ID']) ?>">Edit</a>
                                     <form method="POST" onsubmit="return confirm('Are you sure you want to delete this account?');">
                                         <input type="hidden" name="action" value="delete_account"/>
                                         <input type="hidden" name="acc_id" value="<?= e($account['ACC_ID']) ?>"/>
